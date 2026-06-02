@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Déconnexion - Achat Process{% endblock %}
+{% block body_class %}{% endblock %}
+{% block extra_css %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .logout-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .card-body {
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .logout-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logout-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .logout-message {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .logout-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .logout-details p {
+            margin: 10px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .logout-details strong {
+            color: #333;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-home {
+            background: #6c757d;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+            color: white;
+            background: #5a6268;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .countdown {
+            font-size: 14px;
+            color: #999;
+            margin-top: 20px;
+        }
+
+        .countdown span {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 40px 25px;
+            }
+
+            .logout-title {
+                font-size: 24px;
+            }
+
+            .logout-icon {
+                font-size: 60px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-home {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .btn-login {
+                width: 100%;
+            }
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="logout-container">
+        <div class="card">
+            <div class="card-body">
+                <div class="logout-icon"></div>
+
+                <h1 class="logout-title">Vous êtes déconnecté</h1>
+
+                <p class="logout-message">
+                    Vous avez été déconnecté avec succès de votre compte.
+                </p>
+
+    
+                <div class="logout-details">
+                    <p>
+                        <strong> Sécurité :</strong> 
+                        Votre session a été fermée et vous pouvez vous reconnecter en toute sécurité.
+                    </p>
+                    <p>
+                        <strong>À bientôt :</strong> 
+                        Connectez-vous à nouveau pour accéder au système d'achat.
+                    </p>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="button-group">
+                    <a href="{% url 'achatProcessApp:login' %}" class="btn-login">
+                         Se reconnecter
+                    </a>
+                    <a href="/" class="btn-home">
+                         Accueil
+                    </a>
+                </div>
+                <div class="countdown">
+                    Redirection automatique vers la connexion dans <span id="countdown">5</span>s
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 20px; color: white; font-size: 12px;">
+            <p>&copy; 2026 @ Achat Process - ENICAL. Tous droits réservés.</p>
+        </div>
+    </div>
+
+{% endblock %}
+{% block extra_js %}
+    <!-- Script de redirection automatique -->
+    <script>
+        let countdown = 5;
+        const countdownElement = document.getElementById('countdown');
+
+        const interval = setInterval(() => {
+            countdown--;
+            countdownElement.textContent = countdown;
+
+            if (countdown === 0) {
+                clearInterval(interval);
+                window.location.href = "{% url 'achatProcessApp:login' %}";
+            }
+        }, 1000);
+
+        document.querySelector('.btn-login').addEventListener('click', () => {
+            clearInterval(interval);
+        });
+    </script>
+{% endblock %}

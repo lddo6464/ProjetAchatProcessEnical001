@@ -1,0 +1,375 @@
+{% comment %} {% extends "base.html" %}
+
+{% block title %}Validations PRESIDENT - Achat Process{% endblock %}
+
+{% block extra_css %}
+<style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --dark-color: #343a40;
+            --light-color: #f8f9fa;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 24px;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            margin: 0 4px;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white !important;
+        }
+
+        .navbar-nav .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .main-container { padding: 30px 0; }
+
+        .page-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #6c757d;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .content-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light-color);
+            padding-bottom: 15px;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: var(--light-color);
+            color: var(--dark-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            border: none;
+            padding: 15px;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            border-color: #f0f0f0;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .badge-normale { background: #e2e3e5; color: #383d41; }
+        .badge-urgente { background: #fff3cd; color: #856404; }
+        .badge-tres-urgente { background: #f8d7da; color: #721c24; }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h4 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .alert { border-radius: 10px; border: none; padding: 15px 20px; margin-bottom: 20px; }
+
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 24px; }
+            .table { font-size: 14px; }
+            .navbar-brand { font-size: 20px; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'achatProcessApp:dashboard' %}">
+                <i class="fas fa-shopping-cart"></i> Achat Process
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'achatProcessApp:dashboard' %}">
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'achatProcessApp:list_validations_president' %}">
+                            À Valider
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <span class="user-info">
+                            {{ user.prenom }} {{ user.nom }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'achatProcessApp:logout' %}">
+                            Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container-fluid main-container">
+        <!-- MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h1>Demandes à Valider - PRESIDENT</h1>
+            <p>Validez ou refusez les demandes d'achat en attente</p>
+        </div>
+
+        <!-- DEMANDES EN ATTENTE -->
+        <div class="content-card">
+            <h3>Demandes en Attente de Validation</h3>
+
+            {% if demandes %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>N°: </th>
+                                <th>Employé</th>
+                                <th>Description</th>
+                                <th>Désignation</th>
+                                <th>Quantité</th>
+                                <th>Montant</th>
+                                <th>Urgence</th>
+                                <th>Type d'Achat</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in demandes %}
+                                <tr>
+                                    <td><strong>N°: {{ demande.id }}</strong></td>
+                                    <td>{{ demande.user.prenom }} {{ demande.user.nom }}</td>
+                                    <td>{{ demande.description|truncatewords:8 }}</td>
+                                    <td>{{ demande.designation|default:"-" }}</td>
+                                    <td>{{ demande.quantite|default:"-" }}</td>
+                                    <td><strong>{{ demande.montant|floatformat:0 }} FCFA</strong></td>
+                                    <td>
+                                        {% if demande.urgence == 'NORMAL' %}
+                                            <span class="badge badge-normale">Normale</span>
+                                        {% elif demande.urgence == 'URGENT' %}
+                                            <span class="badge badge-urgente">Urgente</span>
+                                        {% else %}
+                                            <span class="badge badge-tres-urgente">Très Urgente</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ demande.get_type_achat_display }}</td>
+                
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-success" 
+                                                data-bs-toggle="modal" data-bs-target="#validateModal" 
+                                                data-demande-id="{{ demande.id }}">
+                                            <i class="fas fa-check"></i> Valider
+                                        </button>
+
+                                        <p>  </p>
+                                        <button type="button" class="btn btn-sm btn-danger"
+                                                data-bs-toggle="modal" data-bs-target="#rejectModal"
+                                                data-demande-id="{{ demande.id }}">
+                                            <i class="fas fa-times"></i> Refuser
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-check-circle"></i>
+                    <h4>Aucune demande en attente</h4>
+                    <p>Toutes les demandes ont été validées.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ========== MODAL VALIDER (unique) ========== -->
+    <div class="modal fade" id="validateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" action="{% url 'achatProcessApp:validate_president' 0 %}">
+                    {% csrf_token %}
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title">Valider Demande</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="demande_id" id="validateDemandeId">
+                        <div class="mb-3">
+                            <label class="form-label">Commentaire <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="commentaire" rows="3" required placeholder="Ajoutez un commentaire obligatoire..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Valider
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MODAL REFUSER (unique) ========== -->
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" action="{% url 'achatProcessApp:reject_president' 0 %}">
+                    {% csrf_token %}
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Refuser Demande</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="demande_id" id="rejectDemandeId">
+                        <div class="mb-3">
+                            <label class="form-label">Motif du Refus *</label>
+                            <textarea class="form-control" name="commentaire" rows="4" required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-times"></i> Refuser
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== SCRIPT ========== -->
+    <script>
+        document.getElementById('validateModal').addEventListener('show.bs.modal', function(e) {
+            const demandeId = e.relatedTarget.getAttribute('data-demande-id');
+            document.getElementById('validateDemandeId').value = demandeId;
+            const form = this.querySelector('form');
+            form.action = `/demande/${demandeId}/valider-president/`;
+        });
+
+        document.getElementById('rejectModal').addEventListener('show.bs.modal', function(e) {
+            const demandeId = e.relatedTarget.getAttribute('data-demande-id');
+            document.getElementById('rejectDemandeId').value = demandeId;
+            const form = this.querySelector('form');
+            form.action = `/demande/${demandeId}/refuser-president/`;
+        });
+    </script>
+
+{% endblock %} {% endcomment %}

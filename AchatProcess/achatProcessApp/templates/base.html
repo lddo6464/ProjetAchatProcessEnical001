@@ -1,0 +1,649 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>{% block title %}Achat Process{% endblock %}</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+	<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+	<style>
+		
+		:root {
+			--teal:       #0d6e78;
+			--teal-dark:  #084b54;
+			--teal-deep:  #004346;
+			--teal-light: #e8f5f7;
+			--teal-mid:   #c5e4e8;
+			--text-dark:  #0d2a35;
+			--text-mid:   #2a4a5e;
+			--text-soft:  #6b8190;
+			--bg-page:    #f4f6f8;
+			--bg-card:    #ffffff;
+			--border:     #e5e7eb;
+			--transition: all 0.18s ease;
+		}
+
+	
+		html, body {
+			background: var(--bg-page) !important;
+			color: var(--text-dark);
+			overflow-x: hidden;
+			-webkit-font-smoothing: antialiased;
+			min-height: 100vh;
+			font-family: 'DM Sans', sans-serif;
+		}
+
+		a { color: var(--teal); text-decoration: none; transition: var(--transition); }
+		a:hover { color: var(--teal-dark); text-decoration: underline; }
+
+		
+		.btn-primary {
+			border: none; border-radius: 9px;
+			background: var(--teal-deep);
+			font-weight: 700; letter-spacing: 0.3px;
+			transition: var(--transition);
+		}
+		.btn-primary:hover {
+			background: var(--teal-dark);
+			transform: translateY(-1px);
+		}
+
+		.form-control, .form-select {
+			border-radius: 8px; border: 1px solid var(--border);
+			transition: var(--transition); background: var(--bg-page);
+			padding: 9px 12px;
+			font-size: 0.875rem;
+		}
+		.form-control:focus, .form-select:focus {
+			border-color: var(--teal);
+			box-shadow: 0 0 0 3px rgba(13,110,120,0.08);
+			background: #fff;
+		}
+
+		/* Alertes personnalisées */
+		.alert {
+			border-radius: 12px;
+			border-left: 4px solid;
+		}
+		.alert-success {
+			background: #d1fae5;
+			border-left-color: #059669;
+			color: #065f46;
+		}
+		.alert-danger {
+			background: #fee2e2;
+			border-left-color: #dc2626;
+			color: #991b1b;
+		}
+		.alert-warning {
+			background: #fef3c7;
+			border-left-color: #d97706;
+			color: #92400e;
+		}
+		.alert-info {
+			background: var(--teal-light);
+			border-left-color: var(--teal);
+			color: var(--teal-dark);
+		}
+
+		
+		.app-shell { display: flex; min-height: 100vh; }
+
+		/* ----- Sidebar ----- */
+		.sidebar {
+			width: 220px; background: var(--teal-light);
+			display: flex; flex-direction: column;
+			padding: 28px 0 24px;
+			position: fixed; top: 0; left: 0; bottom: 0;
+			z-index: 100;
+			border-right: 1px solid rgba(13,110,120,0.12);
+		}
+		.sidebar-logo {
+			padding: 0 16px 24px;
+			display: flex; align-items: center; gap: 12px;
+			border-bottom: 1px solid var(--teal-mid);
+			margin-bottom: 20px;
+		}
+		.sidebar-user-avatar {
+			width: 60px; height: 60px; border-radius: 12px;
+			background: var(--teal-deep);
+			display: flex; align-items: center; justify-content: center;
+			flex-shrink: 0;
+			box-shadow: 0 4px 12px rgba(13,110,120,0.25);
+			color: white;
+		}
+		.sidebar-user-avatar svg {
+			width: 22px; height: 22px;
+			stroke: #ffffff; fill: none;
+			stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+		}
+		.sidebar-user-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+		.sidebar-user-name {
+			font-family: 'Poppins', sans-serif;
+			font-size: 13px; font-weight: 700; color: var(--text-dark);
+			white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+		}
+		.sidebar-user-role { font-size: 10px; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+
+		.sidebar-nav { display: flex; flex-direction: column; gap: 4px; padding: 0 14px; flex: 1; }
+		.sidebar-item {
+			display: flex; align-items: center; gap: 12px;
+			padding: 11px 14px; border-radius: 12px;
+			text-decoration: none; color: var(--text-mid);
+			font-size: 14px; font-weight: 500;
+			transition: var(--transition);
+			cursor: pointer; border: none; background: none;
+			width: 100%; text-align: left;
+		}
+		.sidebar-item:hover {
+			background: rgba(13,110,120,0.10);
+			color: var(--teal-dark);
+			transform: translateX(2px);
+			text-decoration: none;
+		}
+		.sidebar-item.active {
+			background: rgba(13,110,120,0.14);
+			color: var(--teal-dark);
+			font-weight: 600;
+			border-left: 3px solid var(--teal);
+		}
+		.sidebar-item svg {
+			width: 18px; height: 18px; stroke: currentColor; fill: none;
+			stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+			flex-shrink: 0; opacity: 0.8;
+		}
+		.sidebar-item:hover svg, .sidebar-item.active svg { opacity: 1; }
+
+		.sidebar-footer {
+			padding: 6px 14px 0;
+			border-top: 1px solid var(--teal-mid);
+			margin-top: 4px;
+		}
+		.sidebar-footer-logo {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
+			padding: 12px 0;
+		}
+		.sidebar-footer-logo img {
+			width: 164px;
+			max-width: 100%;
+			height: auto;
+			opacity: 0.85;
+			border-radius: 10px;
+		}
+
+		.sidebar-theme-panel {
+			padding: 18px 14px 20px;
+			border-top: 1px solid rgba(13,110,120,0.12);
+			margin: 0 14px 14px;
+		}
+		.sidebar-theme-panel h4 {
+			font-size: 0.82rem;
+			font-weight: 700;
+			margin-bottom: 10px;
+			color: var(--text-dark);
+		}
+		.theme-button {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			padding: 9px 12px;
+			border-radius: 10px;
+			border: 1px solid var(--border);
+			background: var(--bg-card);
+			color: var(--text-mid);
+			font-size: 0.82rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: var(--transition);
+			margin-right: 8px;
+			margin-bottom: 8px;
+		}
+		.theme-button.active,
+		.theme-button:hover {
+			border-color: var(--teal);
+			color: var(--teal-dark);
+			background: rgba(13,110,120,0.07);
+		}
+
+		body.theme-light {
+			--bg-page: #f4f6f8;
+			--bg-card: #ffffff;
+			--text-dark: #0d2a35;
+			--text-mid: #2a4a5e;
+			--text-soft: #6b8190;
+			--border: #e5e7eb;
+			--teal-light: #e8f5f7;
+			--teal: #0d6e78;
+			--teal-dark: #084b54;
+			--teal-deep: #004346;
+		}
+		body.theme-dark {
+			--bg-page: #111827;
+			--bg-card: white;
+			--text-dark: #f8fafc;
+			--text-mid: #cbd5e1;
+			--text-soft: #94a3b8;
+			--border: #334155;
+			--teal-light: #0f172a;
+			--teal: #38bdf8;
+			--teal-dark: #0284c7;
+			--teal-deep: #0369a1;
+		}
+		body.theme-gray {
+			--bg-page: #e7e8ea;
+			--bg-card: #ffffff;
+			--text-dark: #1f2937;
+			--text-mid: #475569;
+			--text-soft: #64748b;
+			--border: #cbd5e1;
+			--teal-light: #f3f4f6;
+			--teal: #6b7280;
+			--teal-dark: #334155;
+			--teal-deep: #1f2937;
+		}
+
+		/* ----- Topbar ----- */
+		.topbar {
+			display: flex; align-items: center; justify-content: space-between;
+			padding: 0 32px; height: 64px;
+			background: var(--bg-card);
+			border-bottom: 1px solid var(--border);
+			box-shadow: 0 2px 16px rgba(13,110,120,0.06);
+			position: fixed; top: 0; left: 220px; right: 0; z-index: 90;
+		}
+
+		.main-content {
+			margin-left: 220px; flex: 1;
+			display: flex; flex-direction: column;
+			min-height: 100vh; padding-top: 64px;
+		}
+		.topbar-left { display: flex; align-items: center; gap: 14px; }
+		.topbar-brand { display: flex; flex-direction: column; gap: 1px; }
+		.topbar-title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.4px; line-height: 1; }
+		.topbar-title .t-teal { color: var(--teal); }
+		.topbar-title .t-dark { color: var(--text-dark); }
+		.topbar-sub { font-size: 11px; color: var(--teal-dark); font-weight: 500; letter-spacing: 0.2px; }
+		.topbar-divider { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+		.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+		/* ----- User menu ----- */
+		.user-menu { position: relative; }
+		.btn-logout {
+			display: inline-flex; align-items: center; gap: 8px;
+			padding: 8px 16px;
+			background:#084b54
+			border: none; border-radius: 9px;
+			font-size: 13px; font-weight: 600;
+			font-family: 'Poppins', sans-serif;
+			color: #ffffff;
+			letter-spacing: 0.2px;
+			box-shadow: 0 2px 8px rgba(0,67,70,0.22);
+			transition: var(--transition);
+			cursor: pointer; text-decoration: none;
+		}
+		.btn-logout:hover, .user-menu.active .btn-logout {
+			background: #084b54;
+			box-shadow: 0 4px 14px rgba(0,67,70,0.28);
+			transform: translateY(-1px);
+			color: #ffffff;
+			text-decoration: none;
+		}
+		.btn-logout .btn-icon { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+		.btn-logout .btn-chevron { width: 12px; height: 12px; stroke: #084b54; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+		.user-menu.active .btn-chevron { transform: rotate(180deg); }
+			.btn-logout-icon {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				padding: 8px 16px;
+				background: var(--teal-dark);
+				border-radius: 10px;
+				color: #ffffff;
+				text-decoration: none;
+				box-shadow: 0 2px 8px rgba(13,110,120,0.30);
+				transition: all 0.2s ease;
+				font-size: 13px; font-weight: 600;
+				font-family: 'Poppins', sans-serif;
+				letter-spacing: 0.2px;
+				white-space: nowrap;
+			}
+			.btn-logout-icon:hover,
+			.user-menu-item.btn-logout-icon:hover {
+				background: var(--teal);
+				box-shadow: 0 4px 14px rgba(13,110,120,0.35);
+				transform: translateY(-1px);
+				color: #fff;
+				text-decoration: none;
+			}
+			.btn-logout-icon svg {
+				width: 17px; height: 17px;
+				stroke: currentColor; fill: none;
+				stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+			}
+		.user-menu-panel {
+			position: absolute; top: calc(100% + 10px); right: 0;
+			min-width: 230px; background: var(--bg-card);
+			border-radius: 12px;
+			box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+			border: 1px solid var(--border);
+			padding: 8px;
+			opacity: 0; visibility: hidden; transform: translateY(-8px);
+			transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+			z-index: 200;
+		}
+		.user-menu-panel.open { opacity: 1; visibility: visible; transform: translateY(0); }
+		.user-menu-header { padding: 10px 12px 12px; }
+		.user-menu-name {
+			font-size: 14px; font-weight: 700;
+			color: var(--text-dark);
+			font-family: 'Poppins', sans-serif;
+			line-height: 1.3;
+		}
+		.user-menu-role {
+			font-size: 11px;
+			color: var(--text-soft);
+			font-weight: 500;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin-top: 3px;
+		}
+		.user-menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
+		.user-menu-item {
+			display: flex; align-items: center; gap: 10px;
+			padding: 10px 12px; border-radius: 8px;
+			font-size: 13px; font-weight: 500;
+			color: var(--text-mid);
+			text-decoration: none;
+			transition: var(--transition);
+			cursor: pointer;
+			font-family: 'Poppins', sans-serif;
+		}
+		.user-menu-item:hover {
+			background: var(--teal-light);
+			text-decoration: none;
+			color: var(--teal-dark);
+		}
+		.user-menu-item svg {
+			width: 15px; height: 15px;
+			stroke: currentColor; fill: none;
+			stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+			flex-shrink: 0;
+		}
+		.user-menu-logout { color: #dc2626; }
+		.user-menu-logout:hover { background: #fee2e2; color: #b91c1c; }
+
+		
+		.page-body {
+			flex: 1;
+			padding: 28px 28px 56px;
+			background: var(--bg-page);
+		}
+
+		.messages-container {
+			max-width: 1400px;
+			margin: 0 auto;
+			padding: 0 28px;
+		}
+
+		
+		.hamburger-top {
+			display: none; flex-direction: column; gap: 5px;
+			cursor: pointer; padding: 6px; border-radius: 8px;
+			background: none; border: none; transition: background 0.2s;
+		}
+		.hamburger-top:hover { background: rgba(13,110,120,0.08); }
+		.hamburger-top span { width: 20px; height: 2px; background: var(--teal-dark); border-radius: 2px; display: block; }
+		.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.30); z-index: 99; }
+		.sidebar-overlay.active { display: block; }
+
+		.no-sidebar .sidebar,
+		.no-sidebar .sidebar-overlay { display: none !important; }
+		.no-sidebar .topbar { display: none !important; }
+		.no-sidebar .main-content { margin-left: 0 !important; padding-top: 0 !important; }
+		.no-sidebar .page-body { padding: 0 !important; background: var(--bg-page); }
+
+		/* ----- Responsive ----- */
+		@media (max-width: 900px) {
+			.sidebar { transform: translateX(-100%); transition: transform 0.35s; }
+			.sidebar.open { transform: translateX(0); }
+			.main-content { margin-left: 0; }
+			.page-body { padding: 20px 16px 40px; }
+			.topbar { left: 0; padding: 0 20px; }
+			.hamburger-top { display: flex !important; }
+			.messages-container { padding: 0 16px; }
+		}
+		@media (min-width: 901px) { .hamburger-top { display: none !important; } }
+	</style>
+
+	{% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block shell_class %}{% endblock %} {% block body_class %}{% endblock %}">
+
+	<div class="app-shell">
+
+		{% block sidebar %}
+		<aside class="sidebar" id="sidebar">
+			<div class="sidebar-logo">
+				{% if user %}
+				<div class="sidebar-user-avatar">{{ user.prenom|slice:":1"|upper }}{{ user.nom|slice:":1"|upper }}</div>
+				<div class="sidebar-user-info">
+					<span class="sidebar-user-name">{{ user.nom }}</span>
+					<span class="sidebar-user-role">{{ user.role }}</span>
+				</div>
+				{% else %}
+				<div class="sidebar-user-avatar">
+					<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+				</div>
+				<div class="sidebar-user-info">
+					<span class="sidebar-user-name">Invité</span>
+				</div>
+				{% endif %}
+			</div>
+			<nav class="sidebar-nav">
+	
+				<a class="sidebar-item {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'achatProcessApp:index' %}">
+					<svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9,21 9,12 15,12 15,21"/></svg>
+					Accueil
+				</a>
+				
+				<!-- ===== DG ===== -->
+				{% if user and user.role == 'DG' %}
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'create_demande' %}active{% endif %}" href="{% url 'achatProcessApp:create_demande' %}">
+						<svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+						Créer Demande
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'achatProcessApp:dashboard' %}">
+						<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+						Mes Demandes
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'stats_dg' %}active{% endif %}" href="{% url 'achatProcessApp:stats_dg' %}">
+						<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+						Tableau de bord
+					</a>
+
+				<!-- ===== DO ===== -->
+				{% elif user and user.role == 'DO' %}
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'achatProcessApp:dashboard' %}">
+						<svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+						Demandes à valider
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'list_bc' %}active{% endif %}" href="{% url 'achatProcessApp:list_bc' %}">
+						<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+						Bons de commande
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'list_users' %}active{% endif %}" href="{% url 'achatProcessApp:list_users' %}">
+						<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+						Utilisateurs
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'list_fournisseurs' %}active{% endif %}" href="{% url 'achatProcessApp:list_fournisseurs' %}">
+						<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+						Fournisseurs
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'statistiques' %}active{% endif %}" href="{% url 'achatProcessApp:statistiques' %}">
+						<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+						Statistiques
+					</a>
+
+				<!-- ===== DFCG ===== -->
+				{% elif user and user.role == 'DFCG' %}
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'achatProcessApp:dashboard' %}">
+						<svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+						Demandes à valider
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'statistiques' %}active{% endif %}" href="{% url 'achatProcessApp:statistiques' %}">
+						<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+						Statistiques
+					</a>
+
+				<!-- ===== PRESIDENT ===== -->
+				{% elif user and user.role == 'PRESIDENT' %}
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'achatProcessApp:dashboard' %}">
+						<svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+						Demandes à valider
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'list_users' %}active{% endif %}" href="{% url 'achatProcessApp:list_users' %}">
+						<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+						Utilisateurs
+					</a>
+					<a class="sidebar-item {% if request.resolver_match.url_name == 'statistiques' %}active{% endif %}" href="{% url 'achatProcessApp:statistiques' %}">
+						<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+						Statistiques
+					</a>
+				{% endif %}
+
+				{% if user %}
+				<a class="sidebar-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'achatProcessApp:profile' %}">
+					<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+					Paramètres
+				</a>
+				{% endif %}
+
+			</nav>
+			<div class="sidebar-footer">
+				<div class="sidebar-footer-logo">
+					<img src="{% static 'img/Logo-LD-Holdings1.jpg' %}" alt="LD Holdings">
+				</div>
+			</div>
+		</aside>
+		<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+		{% endblock %}
+
+		<div class="main-content">
+
+			{% block topbar %}
+			<header class="topbar">
+				<div class="topbar-left">
+					<button class="hamburger-top" id="hamburgerTop" onclick="toggleSidebar()">
+						<span></span><span></span><span></span>
+					</button>
+					{% comment %} <div class="topbar-achat-icon">
+					<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+					</div> {% endcomment %}
+					<div class="topbar-brand">
+						<div class="topbar-title">
+							<span class="t-teal">Achat</span><span class="t-dark"> Process</span>
+						</div>
+						<div class="topbar-sub">Groupe LD-HOLDING Plateforme de gestion des achats</div>
+					</div>
+				</div>
+				<div class="topbar-right">
+					{% if user %}
+					<div class="topbar-divider"></div>
+					<a href="{% url 'achatProcessApp:logout' %}" class="btn-logout-icon" title="Se déconnecter">
+						<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+						Déconnexion
+					</a>
+					{% else %}
+					<a class="btn-logout" href="{% url 'achatProcessApp:login' %}">
+						Connexion
+					</a>
+					{% endif %}
+				</div>
+			</header>
+			{% endblock %}
+
+			<!-- Messages -->
+			<div class="messages-container">
+				{% if messages %}
+					{% for message in messages %}
+						<div class="alert alert-{{ message.tags }} mb-3" role="alert">
+							{{ message }}
+						</div>
+					{% endfor %}
+				{% endif %}
+			</div>
+
+			{% block content %}{% endblock %}
+
+		</div>
+
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+		function toggleSidebar() {
+			const s = document.getElementById('sidebar');
+			const o = document.getElementById('sidebarOverlay');
+			if (s) s.classList.toggle('open');
+			if (o) o.classList.toggle('active');
+		}
+		function closeSidebar() {
+			const s = document.getElementById('sidebar');
+			const o = document.getElementById('sidebarOverlay');
+			if (s) s.classList.remove('open');
+			if (o) o.classList.remove('active');
+		}
+		function toggleUserMenu() {
+			const menu = document.getElementById('userMenu');
+			const panel = document.getElementById('userMenuPanel');
+			if (menu) menu.classList.toggle('active');
+			if (panel) panel.classList.toggle('open');
+		}
+
+		function applyTheme(theme) {
+			if (!theme) return;
+			document.body.classList.remove('theme-light', 'theme-dark', 'theme-gray');
+			if (theme === 'dark') {
+				document.body.classList.add('theme-dark');
+			} else if (theme === 'gray') {
+				document.body.classList.add('theme-gray');
+			} else {
+				document.body.classList.add('theme-light');
+			}
+			localStorage.setItem('app_theme', theme);
+			const buttons = document.querySelectorAll('.theme-button');
+			buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.theme === theme));
+		}
+
+		document.addEventListener('DOMContentLoaded', function() {
+			const savedTheme = localStorage.getItem('app_theme') || 'light';
+			applyTheme(savedTheme);
+			const buttons = document.querySelectorAll('.theme-button');
+			buttons.forEach(button => {
+				button.addEventListener('click', function() {
+					applyTheme(this.dataset.theme);
+				});
+			});
+		});
+
+		document.addEventListener('click', function(e) {
+			const menu = document.getElementById('userMenu');
+			if (menu && !menu.contains(e.target)) {
+				menu.classList.remove('active');
+				const panel = document.getElementById('userMenuPanel');
+				if (panel) panel.classList.remove('open');
+			}
+		});
+	</script>
+	{% block extra_js %}{% endblock %}
+
+</body>
+</html>

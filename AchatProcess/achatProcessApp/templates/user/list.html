@@ -1,0 +1,441 @@
+{% extends "base.html" %}
+{% block title %}Utilisateurs | LD-HOLDINGS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --teal:       #0d6e78;
+        --teal-dark:  #084b54;
+        --teal-deep:  #004346;
+        --teal-light: #e8f5f7;
+        --teal-mid:   #c5e4e8;
+        --text-dark:  #0d2a35;
+        --text-mid:   #2a4a5e;
+        --text-soft:  #6b8190;
+        --bg-page:    #f4f6f8;
+        --bg-card:    #ffffff;
+        --border:     #e5e7eb;
+        --transition: all 0.18s ease;
+    }
+
+    .page-body {
+        background: var(--bg-page);
+        padding: 28px 28px 56px !important;
+    }
+
+    /* ===== EN-TÊTE ===== */
+    .create-header-card {
+        background: #ffffff;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        border-radius: 12px;
+        padding: 20px 24px;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        width: 95%;
+        box-sizing: border-box;
+    }
+    .create-header-card h1 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.3rem; font-weight: 700;
+        color: var(--text-dark); margin: 0;
+    }
+    .btn-new {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 22px;
+        background: var(--teal-deep);
+        color: #fff; border: none; border-radius: 9px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.85rem; font-weight: 700;
+        text-decoration: none; transition: var(--transition);
+        white-space: nowrap;
+    }
+    .btn-new:hover {
+        background: var(--teal-dark);
+        transform: translateY(-1px);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    /* ===== BLOC TABLE ===== */
+    .form-section {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+        overflow: hidden;
+        width: 95%;
+        box-sizing: border-box;
+    }
+
+    .form-section-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+        background: #ffffff;
+    }
+    .form-section-header h3 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.85rem; font-weight: 700;
+        color: var(--text-dark); margin: 0;
+    }
+    .count-badge {
+        background: var(--teal-mid);
+        color: var(--teal-dark);
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 0.75rem; font-weight: 700;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ===== TABLE ===== */
+    .users-table {
+        width: 100%;
+        min-width: 860px;
+        border-collapse: collapse;
+        font-family: 'DM Sans', sans-serif;
+    }
+    .users-table thead th {
+        font-size: 0.71rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.55px;
+        color: var(--text-soft);
+        padding: 12px 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+        text-align: left;
+    }
+    .users-table tbody tr {
+        border-bottom: 1px solid #f0f2f4;
+        transition: background 0.12s;
+    }
+    .users-table tbody tr:hover {
+        background: #fafbfc;
+    }
+    .users-table tbody tr:last-child {
+        border-bottom: none;
+    }
+    .users-table td {
+        padding: 14px 16px;
+        font-size: 0.88rem;
+        color: var(--text-mid);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .user-name {
+        font-weight: 700;
+        color: var(--teal-dark);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Badges rôle */
+    .role-badge {
+        display: inline-block;
+        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.4px;
+        padding: 4px 12px; border-radius: 20px;
+        font-family: 'DM Sans', sans-serif;
+    }
+    .role-badge.role-dg        { background: #fef3c7; color: #92400e; }
+    .role-badge.role-do        { background: #ecfdf5; color: #065f46; }
+    .role-badge.role-president { background: #fdf2f8; color: #831843; }
+    .role-badge.role-employe   { background: var(--teal-light); color: var(--teal-dark); }
+
+    /* Boutons lignes */
+    .action-cell {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        white-space: nowrap;
+    }
+    .btn-row-edit {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 5px 14px;
+        background: var(--teal-light);
+        color: var(--teal-dark);
+        border: 1px solid var(--teal-mid);
+        border-radius: 6px;
+        font-size: 0.78rem; font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        text-decoration: none;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+    .btn-row-edit:hover {
+        background: var(--teal-mid);
+        text-decoration: none;
+        color: var(--teal-dark);
+        transform: translateY(-1px);
+    }
+    .btn-row-delete {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 5px 14px;
+        background: #fff0f0;
+        color: #c0392b;
+        border: 1px solid #fcd5d5;
+        border-radius: 6px;
+        font-size: 0.78rem; font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+    .btn-row-delete:hover {
+        background: #c0392b;
+        color: #fff;
+        border-color: #c0392b;
+        transform: translateY(-1px);
+    }
+
+    /* État vide */
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        font-size: 0.9rem;
+        color: var(--text-soft);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ===== BARRE DE FILTRE ===== */
+    .filter-bar {
+        background: #ffffff;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        border-radius: 12px;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 95%;
+        box-sizing: border-box;
+    }
+    .filter-bar label {
+        font-size: 0.75rem; font-weight: 700;
+        color: var(--text-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        font-family: 'DM Sans', sans-serif;
+        white-space: nowrap;
+    }
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-width: 160px;
+    }
+    .filter-input, .filter-select {
+        padding: 8px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.85rem;
+        color: var(--text-dark);
+        font-family: 'DM Sans', sans-serif;
+        background: #f9fafb;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .filter-input:focus, .filter-select:focus {
+        border-color: #0d6e78;
+        box-shadow: 0 0 0 3px rgba(13,110,120,0.08);
+        background: #ffffff;
+    }
+    .filter-reset {
+        align-self: flex-end;
+        padding: 8px 18px;
+        background: var(--teal-light);
+        color: var(--teal-dark);
+        border: 1px solid var(--teal-mid);
+        border-radius: 8px;
+        font-size: 0.82rem; font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap;
+    }
+    .filter-reset:hover {
+        background: var(--teal-mid);
+    }
+    #no-results {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+        font-size: 0.9rem;
+        color: var(--text-soft);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .page-body {
+            padding: 16px 14px 40px !important;
+        }
+        .create-header-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .action-cell {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===== EN-TÊTE ===== -->
+<div class="create-header-card">
+    <h1>Utilisateurs</h1>
+    <a href="{% url 'achatProcessApp:create_user' %}" class="btn-new">
+        + Nouvel utilisateur
+    </a>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} rounded-3 border-0 shadow-sm mb-3">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<!-- ===== BARRE DE FILTRE ===== -->
+<div class="filter-bar">
+    <div class="filter-group">
+        <label for="f-nom">Nom / Prénom</label>
+        <input type="text" id="f-nom" class="filter-input" placeholder="Rechercher...">
+    </div>
+    <div class="filter-group">
+        <label for="f-role">Rôle</label>
+        <select id="f-role" class="filter-select">
+            <option value="">Tous les rôles</option>
+            <option value="DG">Directeur Général</option>
+            <option value="DO">Directeur des Opérations</option>
+            <option value="DFCG">Directeur Financier</option>
+            <option value="PRESIDENT">Président</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="f-filiale">Filiale</label>
+        <select id="f-filiale" class="filter-select">
+            <option value="">Toutes les filiales</option>
+            <option value="GROUP-LD-HOLDINGS">Group LD Holdings</option>
+            <option value="ENICAL">Enical</option>
+            <option value="NEXTSKILLS">NextSkills</option>
+            <option value="TELIGENX">Teligenx</option>
+            <option value="FAGARAPARTNERS">Fagara Partners</option>
+            <option value="PRESTIGIM">Prestigim</option>
+            <option value="SINIPROPERTY">Siniproperty</option>
+        </select>
+    </div>
+    <button class="filter-reset" onclick="resetFilters()">Réinitialiser</button>
+</div>
+
+<!-- ===== BLOC TABLE ===== -->
+<div class="form-section">
+    <div class="form-section-header">
+        <h3>Liste des utilisateurs</h3>
+        <span class="count-badge" id="result-count">{{ users|length }} utilisateur{{ users|length|pluralize }}</span>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Filiale</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if users %}
+                    {% for u in users %}
+                        <tr data-nom="{{ u.nom|lower }} {{ u.prenom|lower }}" data-role="{{ u.role }}" data-filiale="{{ u.filiale }}">
+                            <td><span class="user-name">{{ u.nom }}</span></td>
+                            <td>{{ u.prenom }}</td>
+                            <td style="color:var(--text-soft);">{{ u.email }}</td>
+                            <td>
+                                {{u.get_role_display}}
+                                <!-- {% if u.role == 'DG' %}
+                                    <span class="role-badge role-dg">{{ u.get_role_display }}</span>
+                                {% elif u.role == 'DO' %}
+                                    <span class="role-badge role-do">{{ u.get_role_display }}</span>
+                                {% elif u.role == 'PRESIDENT' %}
+                                    <span class="role-badge role-president">{{ u.get_role_display }}</span>
+                                {% else %}
+                                    <span class="role-badge role-employe">{{ u.get_role_display }}</span>
+                                {% endif %} -->
+                            </td>
+                            <td>{{ u.get_filiale_display }}</td>
+                            <td>
+                                <div class="action-cell">
+                                    <a href="{% url 'achatProcessApp:edit_user' u.id %}" class="btn-row-edit">Modifier</a>
+                                    <form method="post" action="{% url 'achatProcessApp:delete_user' u.id %}" style="margin:0;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-row-delete" onclick="return confirm('Supprimer cet utilisateur ?')">Supprimer</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">Aucun utilisateur enregistré.</div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        <div id="no-results">Aucun utilisateur ne correspond aux filtres.</div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function applyFilters() {
+    const nom     = document.getElementById('f-nom').value.toLowerCase().trim();
+    const role    = document.getElementById('f-role').value;
+    const filiale = document.getElementById('f-filiale').value;
+    const rows    = document.querySelectorAll('.users-table tbody tr[data-nom]');
+    let visible   = 0;
+
+    rows.forEach(function(row) {
+        const matchNom     = !nom     || row.dataset.nom.includes(nom);
+        const matchRole    = !role    || row.dataset.role === role;
+        const matchFiliale = !filiale || row.dataset.filiale === filiale;
+        const show = matchNom && matchRole && matchFiliale;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+
+    document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+    document.getElementById('result-count').textContent =
+        visible + ' utilisateur' + (visible > 1 ? 's' : '');
+}
+
+function resetFilters() {
+    document.getElementById('f-nom').value = '';
+    document.getElementById('f-role').value = '';
+    document.getElementById('f-filiale').value = '';
+    applyFilters();
+}
+
+document.getElementById('f-nom').addEventListener('input', applyFilters);
+document.getElementById('f-role').addEventListener('change', applyFilters);
+document.getElementById('f-filiale').addEventListener('change', applyFilters);
+</script>
+{% endblock %}

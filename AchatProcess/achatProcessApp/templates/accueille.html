@@ -1,0 +1,979 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Accueil - Achat Process | LD-HOLDING{% endblock %}
+{% block shell_class %}accueil-shell{% endblock %}
+{% block body_class %}app-theme{% endblock %}
+
+{% block sidebar %}{% endblock %}
+{% block topbar %}{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:       #0d6e78;
+    --teal-lt:    #17a2b3;
+    --teal-dk:    #084b54;
+    --gold:       #c9a44a;
+    --gold-lt:    #e8c97a;
+    --dark:       #080c10;
+    --dark2:      #0d1218;
+    --mid:        #1b2a3d;
+    --mid2:       #22334a;
+    --muted:      #4a5f6e;
+    --muted-lt:   #6b8190;
+    --white:      #ffffff;
+    --border:     rgba(255,255,255,0.16);
+
+    /* Page layout */
+    --sidebar-w: 220px;
+    --sidebar-bg: #e8f5f7;
+    --page-bg: white;
+    --card-grey:   #a8c0ce;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    background: var(--page-bg) !important;
+    color: #1a2a3a;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0 24px;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    border-right: 1px solid rgba(13,110,120,0.10);
+  }
+
+  .sidebar-logo {
+    padding: 0 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(13,110,120,0.12);
+    margin-bottom: 20px;
+  }
+  .sidebar-user-avatar {
+    width: 60px; height: 60px;
+    border-radius: 12px;
+    background: #084b54;
+    color: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(13,110,120,0.30);
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .sidebar-user-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .sidebar-user-name {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: #0d2a35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sidebar-user-role {
+    font-size: 10px;
+    color: var(--muted-lt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 14px;
+    flex: 1;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #2a4a5e;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .sidebar-item:hover {
+    background: rgba(13,110,120,0.10);
+    color: var(--teal-dk);
+    transform: translateX(2px);
+    text-decoration: none;
+  }
+  .sidebar-item.active {
+    background: rgba(13,110,120,0.14);
+    color: var(--teal-dk);
+    font-weight: 600;
+  }
+  .sidebar-item svg {
+    width: 18px; height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+  .sidebar-item:hover svg,
+  .sidebar-item.active svg {
+    opacity: 1;
+  }
+
+  .sidebar-footer {
+    padding: 6px 14px 0;
+    border-top: 1px solid rgba(13,110,120,0.12);
+    margin-top: 4px;
+  }
+  .sidebar-footer-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 0;
+  }
+  .sidebar-footer-logo img {
+    width: calc(var(--sidebar-w) - 56px);
+    max-width: 100%;
+    height: auto;
+    opacity: 0.85;
+    border-radius: 10px;
+  }
+  .sidebar-footer-tagline {
+    font-size: 10px;
+    color: var(--muted-lt);
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+
+ 
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(13,110,120,0.08);
+    box-shadow: 0 2px 20px rgba(13,110,120,0.06);
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-w);
+    right: 0;
+    z-index: 90;
+  }
+
+ 
+  .main-content {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-top: 64px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .topbar-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    transition: transform 0.15s ease;
+  }
+  .topbar-brand:hover {
+    transform: translateY(-0.5px);
+  }
+  .topbar-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1;
+  }
+  .topbar-title .t-teal { color: var(--teal); }
+  .topbar-title .t-dark { color: #0d2a35; }
+  .topbar-sub {
+    font-size: 11px;
+    color: #6b8190;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+  }
+
+  .topbar-divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(13,110,120,0.15);
+    flex-shrink: 0;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* User badge */
+  .user-band {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #f4f8fa;
+    border: 1px solid rgba(13,110,120,0.14);
+    border-radius: 12px;
+    padding: 6px 14px 6px 8px;
+  }
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--teal-dk), var(--teal));
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+  }
+  .user-name {
+    font-size: 13px; font-weight: 700;
+    color: #0d2a35;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .user-role {
+    font-size: 10px;
+    color: #8aabb8;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .user-menu { position: relative; }
+
+  .btn-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--teal-dk), var(--teal));
+    border: none;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 8px rgba(13,110,120,0.30);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-logout:hover,
+  .user-menu.active .btn-logout {
+    background: linear-gradient(135deg, var(--teal), var(--teal-lt));
+    box-shadow: 0 4px 14px rgba(13,110,120,0.40);
+    transform: translateY(-1px);
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .btn-logout .btn-icon {
+    width: 15px; height: 15px;
+    stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .btn-logout .btn-chevron {
+    width: 12px; height: 12px;
+    stroke: rgba(255,255,255,0.7); fill: none;
+    stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform 0.2s;
+  }
+  .user-menu.active .btn-chevron { transform: rotate(180deg); }
+
+  .btn-logout-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--teal-dk), var(--teal));
+    border-radius: 10px;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(13,110,120,0.30);
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .btn-logout-icon:hover {
+    background: #c0392b;
+    box-shadow: 0 4px 14px rgba(192,57,43,0.35);
+    transform: translateY(-1px);
+    color: #fff;
+    text-decoration: none;
+  }
+  .btn-logout-icon svg {
+    width: 17px; height: 17px;
+    stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .topbar-achat-icon {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--teal-dk), var(--teal));
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(13,110,120,0.28);
+    flex-shrink: 0;
+  }
+  .topbar-achat-icon svg {
+    width: 18px; height: 18px;
+    stroke: #ffffff; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .user-menu-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 230px;
+    background: #f9fafb;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    z-index: 200;
+  }
+  .user-menu-panel.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .user-menu-header {
+    padding: 10px 12px 12px;
+  }
+  .user-menu-name {
+    font-size: 14px; font-weight: 700;
+    color: #1f2937;
+    font-family: 'Poppins', sans-serif;
+    line-height: 1.3;
+  }
+  .user-menu-role {
+    font-size: 11px;
+    color: #6b7280; font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+  }
+  .user-menu-sep {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 4px 0;
+  }
+  .user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    color: #374151;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+  }
+  .user-menu-item:hover { background: #f3f4f6; text-decoration: none; }
+  .user-menu-item svg {
+    width: 15px; height: 15px;
+    stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .user-menu-logout { color: #dc2626; }
+  .user-menu-logout:hover { background: #fef2f2; color: #b91c1c; }
+
+  /* ===== PAGE BODY ===== */
+  .page-body {
+    flex: 1;
+    padding: 36px 40px 60px;
+    background: var(--page-bg);
+  }
+
+  /* Welcome card */
+  .welcome-card {
+    background: #ffffff;
+    border: 1px solid rgba(13,110,120,0.15);
+    border-left: 4px solid #0d6e78;
+    border-radius: 12px;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+    padding: 24px 28px;
+    margin-bottom: 36px;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  /* Welcome section */
+  .welcome-section {
+    margin-bottom: 0;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .welcome-greeting {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 700;
+    color: #0d2a35;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .welcome-greeting span { color: #0d6e78; }
+  .welcome-desc {
+    font-size: 14px;
+    color: #6b8190;
+    line-height: 1.6;
+  }
+
+  /* ===== CARD GRID ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 22px;
+    margin: 0;
+  }
+
+  .nav-card {
+    background: #ffffff;
+    border: 1px solid rgba(13,110,120,0.15);
+    border-left: 4px solid #0d6e78;
+    border-radius: 12px;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+    min-height: 210px;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.05);
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: 22px;
+  }
+  .nav-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(13,110,120,0.08);
+    text-decoration: none;
+  }
+  .nav-card:hover::before { opacity: 1; }
+  .nav-card.card-blue { border-left: 4px solid #0d6e78; }
+  .nav-card.card-purple { border-left: 4px solid #0d6e78; }
+  .nav-card.card-pink { border-left: 4px solid #0d6e78; }
+  .nav-card.card-mint { border-left: 4px solid #0d6e78; }
+
+  .nav-card-icon {
+    width: 80px; height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-card-icon svg {
+    width: 64px; height: 64px;
+    stroke: #0d6e78;
+    fill: none;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 2px 8px rgba(13,110,120,0.15));
+  }
+
+  .nav-card-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0d2a35;
+    letter-spacing: 0.2px;
+    text-align: center;
+    text-shadow: none;
+  }
+
+  .quick-section {
+    margin-top: 44px;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .quick-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: rgba(255,255,255,0.80);
+    margin-bottom: 14px;
+    letter-spacing: -0.2px;
+  }
+  .quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-quick {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #ffffff;
+    border: 1.5px solid rgba(13,110,120,0.20);
+    border-radius: 50px;
+    font-size: 13px; font-weight: 600;
+    color: var(--teal-dk);
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    box-shadow: 0 2px 8px rgba(13,110,120,0.06);
+  }
+  .btn-quick:hover {
+    background: rgba(13,110,120,0.06);
+    border-color: var(--teal);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: var(--teal-dk);
+  }
+  .btn-quick svg {
+    width: 14px; height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .btn-quick.primary {
+    background: linear-gradient(135deg, var(--teal-dk), var(--teal));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(13,110,120,0.30);
+  }
+  .btn-quick.primary:hover {
+    background: linear-gradient(135deg, var(--teal), var(--teal-lt));
+    color: #fff;
+  }
+
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.35s; }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .page-body { padding: 24px 20px 48px; }
+    .topbar { padding: 14px 20px; left: 0; }
+    .card-grid { grid-template-columns: 1fr; gap: 16px; }
+    .hamburger-top { display: flex !important; }
+  }
+  @media (min-width: 901px) {
+    .hamburger-top { display: none !important; }
+  }
+
+  .hamburger-top {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    background: none;
+    border: none;
+    transition: background 0.2s;
+  }
+  .hamburger-top:hover { background: rgba(13,110,120,0.08); }
+  .hamburger-top span {
+    width: 20px; height: 2px;
+    background: var(--teal-dk);
+    border-radius: 2px;
+    display: block;
+  }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.30);
+    z-index: 99;
+  }
+  .sidebar-overlay.active { display: block; }
+
+
+  .fade-up {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fadeUp 0.55s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up:nth-child(1) { animation-delay: 0.05s; }
+  .fade-up:nth-child(2) { animation-delay: 0.12s; }
+  .fade-up:nth-child(3) { animation-delay: 0.19s; }
+  .fade-up:nth-child(4) { animation-delay: 0.26s; }
+
+  .site-footer { display: none !important; }
+
+
+  body.accueil-shell > .app-shell > .main-content {
+    margin-left: 0 !important;
+    padding-top: 0 !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="app-shell">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo en haut -->
+    <div class="sidebar-logo">
+      {% if current_user %}
+      <div class="sidebar-user-avatar">{{ current_user.prenom|first|upper }}{{ current_user.nom|first|upper }}</div>
+      <div class="sidebar-user-info">
+        <span class="sidebar-user-name">{{ current_user.nom }}</span>
+        <span class="sidebar-user-role">{{ current_user.role }}</span>
+      </div>
+      {% else %}
+      <div class="sidebar-user-avatar">?</div>
+      <div class="sidebar-user-info">
+        <span class="sidebar-user-name">Invité</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+      <a class="sidebar-item active" href="{% url 'achatProcessApp:index' %}">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9,21 9,12 15,12 15,21"/></svg>
+        Accueil
+      </a>
+
+      <!-- ===== DG ===== -->
+      {% if current_user and current_user.role == 'DG' %}
+        <a class="sidebar-item" href="{% url 'achatProcessApp:create_demande' %}">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          Créer Demande
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:dashboard' %}">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          Mes Demandes
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:stats_dg' %}">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+          Tableau de bord
+        </a>
+
+      <!-- ===== DO ===== -->
+      {% elif current_user and current_user.role == 'DO' %}
+        <a class="sidebar-item" href="{% url 'achatProcessApp:dashboard' %}">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+          Demandes à valider
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:list_bc' %}">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Bons de commande
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:list_users' %}">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Utilisateurs
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:list_fournisseurs' %}">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Fournisseurs
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:statistiques' %}">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Statistiques
+        </a>
+
+      <!-- ===== DFCG ===== -->
+      {% elif current_user and current_user.role == 'DFCG' %}
+        <a class="sidebar-item" href="{% url 'achatProcessApp:dashboard' %}">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+          Demandes à valider
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:statistiques' %}">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Statistiques
+        </a>
+
+      <!-- ===== PRESIDENT ===== -->
+      {% elif current_user and current_user.role == 'PRESIDENT' %}
+        <a class="sidebar-item" href="{% url 'achatProcessApp:dashboard' %}">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+          Demandes à valider
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:list_users' %}">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Utilisateurs
+        </a>
+        <a class="sidebar-item" href="{% url 'achatProcessApp:statistiques' %}">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Statistiques
+        </a>
+      {% endif %}
+
+       {% if current_user %}
+      <a class="sidebar-item" href="{% url 'achatProcessApp:profile' %}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+        Paramètres
+      </a>
+    {% endif %}
+
+    </nav>
+
+   
+
+    <!-- Footer logo LD Holdings -->
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-logo">
+        <img src="{% static 'img/Logo-LD-Holdings1.jpg' %}" alt="LD Holdings">
+        
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Overlay mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-top" id="hamburgerTop" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-brand">
+          <div class="topbar-title">
+            <span class="t-teal">Achat</span><span class="t-dark"> Process</span>
+          </div>
+          <div class="topbar-sub">Groupe LD-HOLDINGS Plateforme de gestion des achats</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        {% if current_user %}
+        <div class="topbar-divider"></div>
+        <a href="{% url 'achatProcessApp:logout' %}" class="btn-logout-icon" title="Se déconnecter">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Déconnexion
+        </a>
+        {% else %}
+        <a class="btn-logout" href="{% url 'achatProcessApp:login' %}">
+          Connexion
+        </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- PAGE BODY -->
+    <main class="page-body">
+
+      <!-- Welcome -->
+      <div class="welcome-card">
+      <div class="welcome-section">
+        <div class="welcome-greeting">
+          {% if current_user %}
+            Bienvenue, <span>{{ current_user.prenom }}</span> 
+          {% else %}
+            Bienvenue sur <span>Achat Process</span>
+          {% endif %}
+        </div>
+        <p class="welcome-desc">
+          Gérez vos demandes d'achat, validations et bons de commande depuis un seul espace.
+        </p>
+      </div>
+      </div>
+
+      <!-- 2×2 Card grid - Adapté par rôle -->
+      <div class="card-grid">
+
+        <!-- ===== DG ===== -->
+        {% if current_user and current_user.role == 'DG' %}
+          <!-- Créer Demande -->
+          <a class="nav-card card-blue fade-up" href="{% url 'achatProcessApp:create_demande' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <div class="nav-card-label">Créer Demande</div>
+          </a>
+          <!-- Mes Demandes -->
+          <a class="nav-card card-purple fade-up" href="{% url 'achatProcessApp:dashboard' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </div>
+            <div class="nav-card-label">Mes Demandes</div>
+          </a>
+          <!-- Tableau de bord -->
+          <a class="nav-card card-pink fade-up" href="{% url 'achatProcessApp:stats_dg' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+            </div>
+            <div class="nav-card-label">Tableau de bord</div>
+          </a>
+
+        <!-- ===== DO ===== -->
+        {% elif current_user and current_user.role == 'DO' %}
+          <!-- Demandes à valider -->
+          <a class="nav-card card-blue fade-up" href="{% url 'achatProcessApp:dashboard' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            </div>
+            <div class="nav-card-label">Demandes à valider</div>
+          </a>
+          <!-- Bons de commande -->
+          <a class="nav-card card-purple fade-up" href="{% url 'achatProcessApp:list_bc' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div class="nav-card-label">Bons de commande</div>
+          </a>
+          <!-- Fournisseurs -->
+          <a class="nav-card card-pink fade-up" href="{% url 'achatProcessApp:list_fournisseurs' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="nav-card-label">Fournisseurs</div>
+          </a>
+          <!-- Statistiques -->
+          <a class="nav-card card-mint fade-up" href="{% url 'achatProcessApp:statistiques' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="nav-card-label">Statistiques</div>
+          </a>
+
+        <!-- ===== DFCG ===== -->
+        {% elif current_user and current_user.role == 'DFCG' %}
+          <!-- Demandes à valider -->
+          <a class="nav-card card-blue fade-up" href="{% url 'achatProcessApp:dashboard' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            </div>
+            <div class="nav-card-label">Demandes à valider</div>
+          </a>
+          <!-- Statistiques -->
+          <a class="nav-card card-purple fade-up" href="{% url 'achatProcessApp:statistiques' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="nav-card-label">Statistiques</div>
+          </a>
+
+        <!-- ===== PRESIDENT ===== -->
+        {% elif current_user and current_user.role == 'PRESIDENT' %}
+          <!-- Demandes à valider -->
+          <a class="nav-card card-blue fade-up" href="{% url 'achatProcessApp:dashboard' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            </div>
+            <div class="nav-card-label">Demandes à valider</div>
+          </a>
+          <!-- Utilisateurs -->
+          <a class="nav-card card-purple fade-up" href="{% url 'achatProcessApp:list_users' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="nav-card-label">Utilisateurs</div>
+          </a>
+          <!-- Statistiques -->
+          <a class="nav-card card-pink fade-up" href="{% url 'achatProcessApp:statistiques' %}">
+            <div class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="nav-card-label">Statistiques</div>
+          </a>
+        {% endif %}
+
+      </div>
+
+    </main>
+  </div>
+
+</div>
+
+<script>
+  function toggleSidebar() {
+    const s = document.getElementById('sidebar');
+    const o = document.getElementById('sidebarOverlay');
+    s.classList.toggle('open');
+    o.classList.toggle('active');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+  }
+  function toggleUserMenu() {
+    const menu = document.getElementById('userMenu');
+    const panel = document.getElementById('userMenuPanel');
+    menu.classList.toggle('active');
+    panel.classList.toggle('open');
+  }
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('userMenu');
+    if (menu && !menu.contains(e.target)) {
+      menu.classList.remove('active');
+      document.getElementById('userMenuPanel').classList.remove('open');
+    }
+  });
+</script>
+
+{% endblock %}

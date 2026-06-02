@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+{% block title %}Générer un Bon de Commande | LD-HOLDINGS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --teal:       #0d6e78;
+        --teal-dark:  #084b54;
+        --teal-deep:  #004346;
+        --teal-light: #e8f5f7;
+        --teal-mid:   #c5e4e8;
+        --text-dark:  #0d2a35;
+        --text-mid:   #2a4a5e;
+        --text-soft:  #6b8190;
+        --border:     #e5e7eb;
+        --bg-page:    #f4f6f8;
+        --bg-card:    #ffffff;
+        --danger:     #dc2626;
+        --transition: all 0.18s ease;
+    }
+
+    .page-body {
+        background: var(--bg-page);
+        padding: 28px 28px 56px !important;
+        max-width: 1200px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    /* ===== EN-TÊTE ===== */
+    .create-header-card {
+        background: #ffffff;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        border-radius: 12px;
+        padding: 20px 24px;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+        margin-left: 15px;
+    }
+    .create-header-card h1 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.3rem; font-weight: 700;
+        color: var(--text-dark); margin: 0 0 4px;
+    }
+    .create-header-card p {
+        font-size: 0.85rem; color: var(--text-soft); margin: 0;
+    }
+
+    /* ===== CARTES ===== */
+    .form-section {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+        margin-left: 15px;
+        margin-right: 15px;
+        overflow: hidden;
+    }
+
+    .form-section-header {
+        display: flex; align-items: center; gap: 10px;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+        background: #ffffff;
+    }
+    .form-section-header .sec-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--teal);
+        flex-shrink: 0;
+    }
+    .form-section-header h3 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.85rem; font-weight: 700;
+        color: var(--text-dark); margin: 0;
+    }
+
+    .form-section-body { padding: 20px 22px; }
+
+    /* ===== GRILLE INFO ===== */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .info-tile {
+        background: var(--bg-page);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        transition: var(--transition);
+    }
+    .info-tile:hover {
+        border-color: var(--teal-mid);
+        transform: translateY(-1px);
+    }
+    .info-tile.highlight {
+        border-left: 3px solid var(--teal);
+        background: var(--teal-light);
+    }
+    .tile-label {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.5px; color: var(--text-soft); margin-bottom: 6px;
+    }
+    .tile-value {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem; font-weight: 700; color: var(--text-dark);
+    }
+    .info-tile.highlight .tile-value { color: var(--teal-dark); }
+
+    /* ===== TABLEAU ARTICLES ===== */
+    .articles-wrap {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .articles-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.855rem;
+        font-family: 'DM Sans', sans-serif;
+    }
+    .articles-table thead tr {
+        background: var(--teal-light);
+        border-bottom: 1px solid var(--teal-mid);
+    }
+    .articles-table thead th {
+        padding: 10px 14px;
+        font-size: 0.71rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.55px;
+        color: var(--teal-dark);
+        text-align: left;
+        border-right: 1px solid var(--teal-mid);
+    }
+    .articles-table thead th:last-child { border-right: none; }
+    .articles-table tbody tr {
+        border-bottom: 1px solid #f0f2f4;
+        transition: background 0.12s;
+    }
+    .articles-table tbody tr:hover { background: #fafbfc; }
+    .articles-table tbody tr:last-child { border-bottom: none; }
+    .articles-table td {
+        padding: 12px 14px;
+        font-size: 0.88rem;
+        color: var(--text-mid);
+        vertical-align: middle;
+        border-right: 1px solid #f0f2f4;
+    }
+    .articles-table td:last-child { border-right: none; }
+    .article-name { font-weight: 600; color: var(--text-dark); }
+    .amount-col { font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--teal-dark); }
+
+    input[type="checkbox"] {
+        width: 18px; height: 18px;
+        accent-color: var(--teal);
+        cursor: pointer;
+    }
+
+    /* ===== FORMULAIRES ===== */
+    .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+    .span2 { grid-column: span 2; }
+
+    .field-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .field-label {
+        font-size: 0.79rem; font-weight: 600;
+        color: var(--text-mid);
+        font-family: 'DM Sans', sans-serif;
+    }
+    .required { color: var(--danger); }
+
+    input[type="text"], input[type="number"], input[type="date"],
+    select, textarea {
+        width: 100%; padding: 9px 12px;
+        background: var(--bg-page);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: var(--text-dark);
+        font-family: 'DM Sans', sans-serif;
+        transition: var(--transition);
+        box-sizing: border-box; outline: none;
+    }
+    textarea { resize: vertical; min-height: 82px; }
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230d6e78' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px; cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--teal);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(13,110,120,0.08);
+    }
+
+    .radio-group {
+        display: flex; flex-wrap: wrap; gap: 12px; margin-top: 5px;
+    }
+    .radio-option {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 14px;
+        background: var(--bg-page);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: var(--transition);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.85rem; color: var(--text-mid);
+    }
+    .radio-option input[type="radio"] {
+        width: 16px; height: 16px;
+        accent-color: var(--teal);
+        margin: 0;
+    }
+    .radio-option:has(input:checked) {
+        border-color: var(--teal);
+        background: var(--teal-light);
+        color: var(--teal-dark);
+        font-weight: 600;
+    }
+
+    .field-error {
+        font-size: 0.75rem; color: var(--danger);
+        margin-top: 3px; font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ===== BOUTONS ===== */
+    .form-actions {
+        display: flex; align-items: center; gap: 12px;
+        margin-top: 6px;
+        margin-bottom: 24px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .btn-submit {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 28px;
+        background: var(--teal-deep);
+        color: #fff; border: none; border-radius: 9px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.88rem; font-weight: 700;
+        cursor: pointer; transition: var(--transition);
+        box-shadow: 0 2px 8px rgba(0,67,70,0.22);
+        white-space: nowrap;
+    }
+    .btn-submit:hover {
+        background: var(--teal-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(0,67,70,0.28);
+    }
+    .btn-cancel {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 10px 20px;
+        background: #fff;
+        color: var(--text-soft);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.86rem; font-weight: 500;
+        text-decoration: none; cursor: pointer; transition: var(--transition);
+        white-space: nowrap;
+    }
+    .btn-cancel:hover {
+        background: #f3f4f6;
+        color: var(--text-dark);
+        text-decoration: none;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+        .info-grid { grid-template-columns: repeat(2, 1fr); }
+        .field-grid { grid-template-columns: 1fr; }
+        .span2 { grid-column: span 1; }
+    }
+    @media (max-width: 620px) {
+        .info-grid { grid-template-columns: 1fr; }
+        .page-body { padding: 16px 14px 40px !important; }
+        .radio-group { flex-direction: column; gap: 8px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===== EN-TÊTE ===== -->
+<div class="create-header-card">
+    <h1>Générer un Bon de Commande</h1>
+    <p>Finalisez les informations avant de générer le bon de commande.</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} rounded-3 border-0 shadow-sm mb-3">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<!-- ===== BLOC 1 : Récapitulatif demande ===== -->
+<div class="form-section">
+    <div class="form-section-header">
+        <span class="sec-dot"></span>
+        <h3>Récapitulatif de la demande</h3>
+    </div>
+    <div class="form-section-body">
+        <div class="info-grid">
+            <div class="info-tile highlight">
+                <div class="tile-label">Demande N°</div>
+                <div class="tile-value">{{ demande.id }}</div>
+            </div>
+            <div class="info-tile">
+                <div class="tile-label">Nature</div>
+                <div class="tile-value">{{ demande.designation|default:"-" }}</div>
+            </div>
+            <div class="info-tile">
+                <div class="tile-label">Articles éligibles</div>
+                <div class="tile-value">{{ articles_eligibles|length }}</div>
+            </div>
+            <div class="info-tile highlight">
+                <div class="tile-label">Montant éligible</div>
+                <div class="tile-value">{{ montant_eligibles|floatformat:0 }} FCFA</div>
+            </div>
+            <div class="info-tile">
+                <div class="tile-label">Date de besoin</div>
+                <div class="tile-value">
+                    {% if demande.date_besoin %}{{ demande.date_besoin|date:"d/m/Y" }}{% else %}-{% endif %}
+                </div>
+            </div>
+            <div class="info-tile">
+                <div class="tile-label">Filiale</div>
+                <div class="tile-value">
+                    {{ demande.user.get_filiale_display }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="post" novalidate>
+{% csrf_token %}
+{{ form.non_field_errors }}
+
+<!-- ===== BLOC 2 : Articles à inclure ===== -->
+<div class="form-section">
+    <div class="form-section-header">
+        <span class="sec-dot"></span>
+        <h3>Articles à commander</h3>
+    </div>
+    <div class="form-section-body">
+        <div class="articles-wrap">
+            <table class="articles-table">
+                <thead>
+                    <tr>
+                        <th style="width:60px;">Choix</th>
+                        <th>Article</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire</th>
+                        <th>Montant total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in articles_eligibles %}
+                    <tr>
+                        <td><input type="checkbox" name="articles" value="{{ article.id }}" checked></td>
+                        <td><span class="article-name">{{ article.nom_article }}</span></td>
+                        <td>{{ article.quantite }}</td>
+                        <td>{% if article.prix_do_actuel %}{{ article.prix_do_actuel|floatformat:0 }}{% else %}{{ article.prix_unitaire|floatformat:0 }}{% endif %} FCFA</td>
+                        <td><span class="amount-col">{{ article.montant_total|floatformat:0 }} FCFA</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding:40px 20px; color:var(--text-soft);">
+                            Aucun article éligible.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===== BLOC 3 : Informations du BC ===== -->
+<div class="form-section">
+    <div class="form-section-header">
+        <span class="sec-dot"></span>
+        <h3>Informations du Bon de Commande</h3>
+    </div>
+    <div class="form-section-body">
+        <div class="field-grid">
+            <div class="field-wrap">
+                <label class="field-label">{{ form.fournisseur.label }} <span class="required">*</span></label>
+                {{ form.fournisseur }}
+                {% for error in form.fournisseur.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field-wrap">
+                <label class="field-label">{{ form.montant_total.label }} <span class="required">*</span></label>
+                {{ form.montant_total }}
+                {% for error in form.montant_total.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field-wrap">
+                <label class="field-label">{{ form.sous_total.label }}</label>
+                {{ form.sous_total }}
+                {% for error in form.sous_total.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field-wrap">
+                <label class="field-label">{{ form.tva.label }}</label>
+                {{ form.tva }}
+                {% for error in form.tva.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field-wrap">
+                <label class="field-label">{{ form.acheteur_endossataire.label }} <span class="required">*</span></label>
+                <div class="radio-group">
+                    {% for radio in form.acheteur_endossataire %}
+                        <label class="radio-option">
+                            {{ radio.tag }}
+                            {{ radio.choice_label }}
+                        </label>
+                    {% endfor %}
+                </div>
+                {% for error in form.acheteur_endossataire.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="field-wrap">
+                <label class="field-label">{{ form.conditions_commerciales.label }}</label>
+                {{ form.conditions_commerciales }}
+                {% for error in form.conditions_commerciales.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+      {% comment %} ++++++++++++ 12345678900000000000000000000000  ++++++++++++++++++{% endcomment %}
+            {% comment %} <div class="field-wrap">
+                <label class="field-label">{{ form.moyen_paiement.label }} <span class="required">*</span></label>
+                <div class="radio-group">
+                    {% for radio in form.moyen_paiement %}
+                        <label class="radio-option">
+                            {{ radio.tag }}
+                            {{ radio.choice_label }}
+                        </label>
+                    {% endfor %}
+                </div>
+                {% for error in form.moyen_paiement.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div> 
+         ################## 12345677890 =====================================   
+            {% endcomment %}
+
+            {% comment %} <div class="field-wrap">
+                <label class="field-label">{{ form.delai_livraison.label }}</label>
+                {{ form.delai_livraison }}
+                {% for error in form.delai_livraison.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div> {% endcomment %}
+
+                {% comment %} <div class="field-wrap span2">
+                    <label class="field-label">{{ form.adresse_livraison.label }}</label>
+                    {{ form.adresse_livraison }}
+                    {% for error in form.adresse_livraison.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div> {% endcomment %}
+        </div>
+    </div>
+</div>
+
+<!-- ===== BOUTONS ===== -->
+<div class="form-actions">
+    <button type="submit" class="btn-submit">
+        Générer le Bon de Commande
+    </button>
+    <a href="{% url 'achatProcessApp:list_bc' %}" class="btn-cancel">
+        Annuler
+    </a>
+</div>
+
+</form>
+
+{% endblock %}

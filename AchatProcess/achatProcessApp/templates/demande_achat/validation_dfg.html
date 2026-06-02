@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Validation DFCG - Demande #{{ demande.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Validation DFCG - Demande N°{{ demande.id }}</h2>
+    <hr>
+    
+    <!-- Détails de la demande -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5>Détails de la demande</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Soumise par :</strong> {{ demande.user.prenom }} {{ demande.user.nom }}</p>
+                    <p><strong>Filiale :</strong> {{ demande.user.filiale }}</p>
+                    <p><strong>Date soumission :</strong> {{ demande.date_soumission|date:"d/m/Y H:i" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Type d'achat :</strong> {{ demande.get_type_achat_display }}</p>
+                    <p><strong>Urgence :</strong> {{ demande.get_urgence_display }}</p>
+                    <p><strong>Montant total :</strong> <span class="badge badge-info">{{ demande.montant|floatformat:2 }} FCFA</span></p>
+                </div>
+            </div>
+            
+            <!-- Montant-based logic display -->
+            <div class="alert alert-info mt-3">
+                {% if demande.montant <= 200000 %}
+                    <strong>Montant <= 200k FCFA:</strong> Validation DFCG est FINALE. DO pourra générer le BC directement après validation.
+                {% else %}
+                    <strong>Montant > 200k FCFA:</strong> Validation DFCG escalade vers PRÉSIDENT pour approbation finale.
+                {% endif %}
+            </div>
+            
+            <p><strong>Description :</strong></p>
+            <p>{{ demande.description }}</p>
+        </div>
+    </div>
+    
+    <!-- Articles -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5>Articles demandés</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Article</th>
+                        <th>Quantité</th>
+                        <th>Prix DG (FCFA)</th>
+                        <th>Prix DO (FCFA)</th>
+                        <th>Montant (FCFA)</th>
+                        <th>Gain (FCFA)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in demande.articles.all %}
+                    <tr>
+                        <td>{{ article.nom_article }}</td>
+                        <td>{{ article.quantite }}</td>
+                        <td>{{ article.prix_unitaire|floatformat:2 }}</td>
+                        <td>
+                            {% if article.prix_do_actuel %}
+                                {{ article.prix_do_actuel|floatformat:2 }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ article.montant_total|floatformat:2 }}</td>
+                        <td>
+                            {% if article.montant_gain %}
+                                <span class="text-success">+{{ article.montant_gain|floatformat:2 }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Fichiers joints -->
+    {% if demande.montant >= 10000000 %}
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5>Fichiers joints (Montant >= 10M)</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Offre 1:</strong> 
+                        {% if demande.offre_1 %}
+                            <a href="{{ demande.offre_1.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir</a>
+                        {% else %}
+                            <span class="text-danger">Non fournie</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Offre 2:</strong> 
+                        {% if demande.offre_2 %}
+                            <a href="{{ demande.offre_2.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir</a>
+                        {% else %}
+                            <span class="text-danger">Non fournie</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Offre 3:</strong> 
+                        {% if demande.offre_3 %}
+                            <a href="{{ demande.offre_3.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir</a>
+                        {% else %}
+                            <span class="text-danger">Non fournie</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Fiche Notation:</strong> 
+                        {% if demande.fiche_notation %}
+                            <a href="{{ demande.fiche_notation.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir</a>
+                        {% else %}
+                            <span class="text-danger">Non fournie</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Closes Fournisseurs:</strong> 
+                        {% if demande.closes_fournisseurs %}
+                            <a href="{{ demande.closes_fournisseurs.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir</a>
+                        {% else %}
+                            <span class="text-danger">Non fournie</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Facture:</strong> 
+                        {% if demande.facture %}
+                            <a href="{{ demande.facture.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir</a>
+                        {% else %}
+                            <span class="text-danger">Non fournie</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Formulaire de validation DFCG -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5>Validation DFCG</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="id_decision"><strong>Décision:</strong></label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="decision" value="VALIDER" id="id_decision_valider" required>
+                        <label class="form-check-label" for="id_decision_valider">
+                            Valider la demande
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="decision" value="REFUSER" id="id_decision_refuser">
+                        <label class="form-check-label" for="id_decision_refuser">
+                            Refuser la demande
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_commentaire"><strong>Commentaire <span class="text-danger">*</span>:</strong></label>
+                    <textarea class="form-control" name="commentaire" id="id_commentaire" rows="4" required placeholder="Ajoutez un commentaire obligatoire..."></textarea>
+                    <small class="form-text text-muted">Le commentaire est obligatoire pour toute validation.</small>
+                </div>
+                
+                <div class="btn-group" role="group">
+                    <button type="submit" class="btn btn-success">Soumettre la décision</button>
+                    <a href="{% url 'achatProcessApp:list_validations_dfg' %}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Messages Django -->
+    {% if messages %}
+    <div class="mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

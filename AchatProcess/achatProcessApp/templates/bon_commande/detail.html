@@ -1,0 +1,237 @@
+{% comment %} {% block content %}
+<style>
+    /* Configuration des variables modernes */
+    :root {
+        --primary-glass: rgba(255, 255, 255, 0.9);
+        --accent-color: #2563eb; /* Bleu moderne */
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border-radius: 16px;
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Fond de page et conteneur */
+    body { background-color: #f8fafc; color: var(--text-main); }
+    .container { max-width: 900px !important; }
+
+    /* La Carte (Card) */
+    .card {
+        border: none !important;
+        border-radius: var(--border-radius) !important;
+        box-shadow: var(--shadow) !important;
+        background: var(--primary-glass) !important;
+        backdrop-filter: blur(10px);
+        margin-top: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .card-body { padding: 3rem !important; }
+
+    /* Titres */
+    h1.h4 { 
+        font-weight: 800 !important; 
+        letter-spacing: -0.025em; 
+        color: var(--text-main);
+        font-size: 1.75rem !important;
+    }
+
+    h2.h6 {
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--accent-color);
+        font-weight: 700 !important;
+        margin-top: 2rem !important;
+        margin-bottom: 1.25rem !important;
+        display: flex;
+        align-items: center;
+    }
+    
+    h2.h6::after {
+        content: "";
+        height: 2px;
+        flex-grow: 1;
+        background: linear-gradient(to right, #e2e8f0, transparent);
+        margin-left: 15px;
+    }
+
+    /* Bouton PDF */
+    .btn-danger {
+        background-color: var(--text-main) !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 10px 24px !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        background-color: var(--accent-color) !important;
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3) !important;
+    }
+
+    /* Textes et Paragraphes */
+    .text-muted { font-size: 0.9rem; font-weight: 500; }
+    
+    p { 
+        font-size: 1rem; 
+        line-height: 1.7; 
+        color: var(--text-main);
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    p strong { color: var(--text-muted); font-weight: 500; min-width: 160px; }
+
+    /* Ligne de séparation */
+    hr {
+        border-top: 1px solid #e2e8f0 !important;
+        opacity: 1 !important;
+        margin: 2.5rem 0 !important;
+    }
+
+    /* Mise en avant du montant total */
+    p:has(strong:contains("Montant total")) {
+        background: #f1f5f9;
+        padding: 15px 20px;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        color: var(--accent-color);
+        border-left: 5px solid var(--accent-color);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .card-body { padding: 1.5rem !important; }
+        p { flex-direction: column; gap: 0; margin-bottom: 1rem !important; }
+        p strong { min-width: auto; }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h1 class="h4 mb-1">Bon de Commande N°: {{ bon_commande.numero_bc }}</h1>
+                    <div class="text-muted">Date : {{ bon_commande.date_generation|date:"d/m/Y H:i" }}</div>
+                </div>
+                <a class="btn btn-danger" href="{% url 'achatProcessApp:telecharger_bc' bon_commande.id %}">
+                    Télécharger PDF
+                </a>
+            </div>
+
+            <hr />
+
+            <h2 class="h6">Demande d'achat</h2>
+            <p class="mb-1"><strong>ID: {{ bon_commande.demande.id }}</strong> — {{ bon_commande.demande.description }}</p>
+            <p class="mb-1"><strong>Désignation :</strong> {{ bon_commande.demande.designation|default:"-" }}</p>
+            <p class="mb-1"><strong>Quantité :</strong> {{ bon_commande.demande.quantite|default:"-" }}</p>
+            <p class="mb-1"><strong>Prix unitaire :</strong>
+                {% if bon_commande.demande.prix_unitaire %}
+                    {{ bon_commande.demande.prix_unitaire|floatformat:2 }} FCFA
+                {% else %}
+                    -
+                {% endif %}
+            </p>
+            <p class="mb-1"><strong>Sous-total :</strong>
+                {% if bon_commande.sous_total %}
+                    {{ bon_commande.sous_total|floatformat:2 }} FCFA
+                {% else %}
+                    {{ bon_commande.montant_total|floatformat:0 }} FCFA
+                {% endif %}
+            </p>
+            <p class="mb-1"><strong>TVA :</strong>
+                {% if bon_commande.tva %}
+                    {{ bon_commande.tva|floatformat:2 }} FCFA
+                {% else %}
+                    -
+                {% endif %}
+            </p>
+            <p class="mb-3"><strong>Montant total :</strong> {{ bon_commande.montant_total|floatformat:0 }} FCFA</p>
+
+            <h2 class="h6">Fournisseur</h2>
+            <p class="mb-1"><strong>{{ bon_commande.fournisseur.nom_fournisseur }}</strong></p>
+            <p class="mb-1">{{ bon_commande.fournisseur.adresse }}</p>
+            <p class="mb-0">{{ bon_commande.fournisseur.mail }} | {{ bon_commande.fournisseur.contact }}</p>
+            <hr/>
+
+            <h2 class="h6">Conditions</h2>
+            <p class="mb-1"><strong>Conditions Commerciales :</strong> {{ bon_commande.conditions_commerciales|default:"-" }}</p>
+            <p class="mb-1"><strong>Moyen de paiement :</strong> {{ bon_commande.get_moyen_paiement_display|default:"-" }}</p>
+            <p class="mb-1"><strong>Délai de livraison :</strong> {{ bon_commande.delai_livraison|default:"-" }}</p>
+            <p class="mb-0"><strong>Adresse de livraison :</strong> {{ bon_commande.adresse_livraison|default:"-" }}</p>
+        
+        </div>
+    </div>
+</div>
+{% endblock %} {% endcomment %}
+
+
+
+
+
+{% comment %} {% extends "base.html" %}
+
+{% block title %}Bon de Commande N°: {{ bon_commande.numero_bc }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h1 class="h4 mb-1">Bon de Commande N°: {{ bon_commande.numero_bc }}</h1>
+                    <div class="text-muted">Date : {{ bon_commande.date_generation|date:"d/m/Y H:i" }}</div>
+                </div>
+                <a class="btn btn-danger" href="{% url 'achatProcessApp:telecharger_bc' bon_commande.id %}">
+                    Télécharger PDF
+                </a>
+            </div>
+
+            <hr />
+
+            <h2 class="h6">Demande d'achat</h2>
+            <p class="mb-1"><strong>ID: {{ bon_commande.demande.id }}</strong> — {{ bon_commande.demande.description }}</p>
+            <p class="mb-1"><strong>Désignation :</strong> {{ bon_commande.demande.designation|default:"-" }}</p>
+            <p class="mb-1"><strong>Quantité :</strong> {{ bon_commande.demande.quantite|default:"-" }}</p>
+            <p class="mb-1"><strong>Prix unitaire :</strong>
+                {% if bon_commande.demande.prix_unitaire %}
+                    {{ bon_commande.demande.prix_unitaire|floatformat:2 }} FCFA
+                {% else %}
+                    -
+                {% endif %}
+            </p>
+            <p class="mb-1"><strong>Sous-total :</strong>
+                {% if bon_commande.sous_total %}
+                    {{ bon_commande.sous_total|floatformat:2 }} FCFA
+                {% else %}
+                    {{ bon_commande.montant_total|floatformat:0 }} FCFA
+                {% endif %}
+            </p>
+            <p class="mb-1"><strong>TVA :</strong>
+                {% if bon_commande.tva %}
+                    {{ bon_commande.tva|floatformat:2 }} FCFA
+                {% else %}
+                    -
+                {% endif %}
+            </p>
+            <p class="mb-3"><strong>Montant total :</strong> {{ bon_commande.montant_total|floatformat:0 }} FCFA</p>
+
+            <h2 class="h6">Fournisseur</h2>
+            <p class="mb-1"><strong>{{ bon_commande.fournisseur.nom_fournisseur }}</strong></p>
+            <p class="mb-1">{{ bon_commande.fournisseur.adresse }}</p>
+            <p class="mb-0">{{ bon_commande.fournisseur.mail }} | {{ bon_commande.fournisseur.contact }}</p>
+            <hr />
+
+            <h2 class="h6">Conditions</h2>
+            <p class="mb-1"><strong>Conditions Commerciales :</strong> {{ bon_commande.conditions_commerciales|default:"-" }}</p>
+            <p class="mb-1"><strong>Moyen de paiement :</strong> {{ bon_commande.get_moyen_paiement_display|default:"-" }}</p>
+            <p class="mb-1"><strong>Délai de livraison :</strong> {{ bon_commande.delai_livraison|default:"-" }}</p>
+            <p class="mb-0"><strong>Adresse de livraison :</strong> {{ bon_commande.adresse_livraison|default:"-" }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %} {% endcomment %}

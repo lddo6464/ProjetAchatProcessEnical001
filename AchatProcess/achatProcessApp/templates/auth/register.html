@@ -1,0 +1,773 @@
+{% extends "base.html" %}
+{% load static %}
+{% block shell_class %}no-sidebar{% endblock %}
+{% block title %}Inscription - Achat Process{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --teal:       #0d6e78;
+        --teal-lt:    #17a2b3;
+        --teal-dk:    #084b54;
+        --brand-cyan: #0d6e78;
+        --brand-cyan-dark: #084b54;
+        --brand-green: #22c55e;
+        --brand-green-dark: #16a34a;
+        --brand-red: #e24b4a;
+        --soft: #f7f9fc;
+        --border: #b8e0e8;
+        --text-muted: #64748b;
+        --text-main: #0f172a;
+        --radius: 10px;
+        --radius-lg: 0px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        min-height: 100vh;
+        color: var(--text-main);
+        background: #ffffff !important;
+    }
+    html { background: #ffffff !important; }
+
+    /* ===== NAVBAR/FOOTER masqués ===== */
+    .navbar, footer, .site-footer, .page-content > .container { display: none !important; }
+
+    /* ===== WRAPPER ===== */
+    .reg-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+    }
+
+    .reg-card {
+        display: flex;
+        width: 100%;
+        min-height: 100vh;
+    }
+
+    /* ===== LEFT PANEL ===== */
+    .reg-left {
+        width: 42%;
+        background: #084b54;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 40px;
+        gap: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+    .reg-left::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(13,110,120,0.35) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .reg-logo-wrap {
+        position: relative; z-index: 1;
+        width: 180px; height: 180px;
+        border-radius: 50%;
+        background: #ffffff;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.22);
+    }
+    .reg-logo-wrap img {
+        width: 140px; height: auto; display: block;
+        border-radius: 8px;
+    }
+    .reg-tagline {
+        position: relative; z-index: 1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 12px; font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: rgba(184,224,232,0.80);
+        text-align: center;
+        line-height: 1.9;
+    }
+    .reg-app-name {
+        position: relative; z-index: 1;
+        font-family: 'Poppins', sans-serif;
+        font-size: 22px; font-weight: 800;
+        color: #ffffff;
+        text-align: center;
+        letter-spacing: 0.3px;
+    }
+    .reg-app-name span { color: #b8e0e8; }
+
+    /* ===== RIGHT PANEL ===== */
+    .reg-right {
+        flex: 1;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        padding: 40px 44px 32px;
+        border-left: 1px solid #b8e0e8;
+        overflow-y: auto;
+    }
+
+    /* ===== STEPPER ===== */
+    .stepper {
+        display: flex;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .step-dot {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1.5px solid var(--border);
+        color: var(--text-muted);
+        background: #e8f5f7;
+        flex-shrink: 0;
+        transition: all 0.35s ease;
+    }
+
+    .step-dot.active {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(13,110,120,0.15);
+    }
+
+    .step-dot.done {
+        background: var(--brand-green);
+        border-color: var(--brand-green);
+        color: #fff;
+    }
+
+    .step-line {
+        flex: 1;
+        height: 1.5px;
+        background: var(--border);
+        transition: background 0.35s ease;
+    }
+
+    .step-line.done { background: var(--brand-green); }
+
+    /* ===== SLIDES ===== */
+    .slides-container {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .slides-track {
+        display: flex;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        height: 100%;
+    }
+
+    .slide {
+        min-width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* ===== SLIDE TITLES ===== */
+    .slide-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 20px;
+    }
+
+    /* ===== FIELDS ===== */
+    .field-row {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        flex: 1;
+    }
+
+    .field-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .field-group label .req { color: var(--brand-red); margin-left: 2px; }
+
+    .field-group input,
+    .field-group select {
+        height: 42px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0 12px;
+        font-size: 13px;
+        color: var(--text-main);
+        background: #fff;
+        width: 100%;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        -webkit-appearance: none;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+        border-color: var(--teal);
+        box-shadow: 0 0 0 3px rgba(13,110,120,0.12);
+    }
+
+    .field-group input::placeholder { color: #94a3b8; }
+    .field-group .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Password toggle */
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 40px; }
+    .pw-toggle {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+        font-size: 15px;
+        padding: 0;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+    }
+
+    /* ===== CONSENT SLIDE ===== */
+    .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 12px;
+        transition: border-color 0.2s;
+        cursor: pointer;
+    }
+
+    .check-item:hover { border-color: var(--teal); }
+
+    .check-item input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+        margin-top: 2px;
+        flex-shrink: 0;
+        accent-color: var(--teal);
+        cursor: pointer;
+    }
+
+    .check-item label {
+        font-size: 13px;
+        color: #374151;
+        line-height: 1.6;
+        cursor: pointer;
+    }
+
+    .check-item label a {
+        color: var(--teal);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .required-note {
+        font-size: 11px;
+        color: var(--text-muted);
+        text-align: right;
+        margin-bottom: 4px;
+    }
+
+    /* ===== SUCCESS SLIDE ===== */
+    .success-slide {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px 0;
+        gap: 10px;
+    }
+
+    .success-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #dcfce7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 6px;
+    }
+
+    .success-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .success-sub {
+        font-size: 13px;
+        color: var(--text-muted);
+        max-width: 260px;
+        line-height: 1.6;
+    }
+
+    /* ===== NAV BUTTONS ===== */
+    .nav-row {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 18px;
+    }
+
+    .btn-back {
+        height: 42px;
+        padding: 0 20px;
+        background: #f1f5f9;
+        color: var(--text-main);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+        white-space: nowrap;
+    }
+
+    .btn-back:hover { background: #e2e8f0; }
+
+    .btn-next {
+        flex: 1;
+        height: 42px;
+        background: var(--teal);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.1s;
+        letter-spacing: 0.3px;
+    }
+
+    .btn-next:hover { background: var(--teal-dk); }
+    .btn-next:active { transform: scale(0.98); }
+    .btn-next.green { background: var(--brand-green); }
+    .btn-next.green:hover { background: var(--brand-green-dark); }
+
+    /* ===== LOGIN LINK ===== */
+    .login-link {
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 14px;
+    }
+
+    .login-link a {
+        color: var(--teal);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* ===== ALERTS ===== */
+    .alert {
+        border-radius: var(--radius);
+        border: none;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: 13px;
+    }
+    .alert-danger { background: #fee2e2; color: #991b1b; }
+    .alert-success { background: #dcfce7; color: #166534; }
+    .alert-warning { background: #fef3c7; color: #92400e; }
+    .btn-close { background: none; border: none; cursor: pointer; float: right; font-size: 16px; }
+
+    /* ===== SELECT CUSTOM ARROW ===== */
+    .field-group select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+        .reg-left { display: none; }
+        .reg-right { padding: 24px 20px; }
+        .field-row { flex-direction: column; gap: 0; }
+    }
+
+    .site-footer { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reg-wrapper">
+    <div class="reg-card">
+
+        <!-- ===== PANNEAU GAUCHE ===== -->
+        <div class="reg-left">
+            <div class="reg-logo-wrap">
+                <img src="{% static 'img/Logo-LD-Holdings-White-background-1.png' %}" alt="LD Holdings">
+            </div>
+            <div class="reg-app-name"><span>Achat</span> Process</div>
+            <div class="reg-tagline">Plateforme achats &amp; engagements<br>Groupe LD-HOLDING</div>
+        </div>
+
+        <!-- ===== PANNEAU DROIT ===== -->
+        <div class="reg-right">
+
+            <!-- Stepper -->
+            <div class="stepper">
+                <div class="step-dot active" id="dot-1">1</div>
+                <div class="step-line" id="line-1"></div>
+                <div class="step-dot" id="dot-2">2</div>
+                <div class="step-line" id="line-2"></div>
+                <div class="step-dot" id="dot-3">3</div>
+                <div class="step-line" id="line-3"></div>
+                <div class="step-dot" id="dot-4">4</div>
+            </div>
+
+            <!-- Alertes Django -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <button type="button" class="btn-close" onclick="this.parentElement.remove()">×</button>
+                        <strong>
+                            {% if message.tags == 'error' %}Erreur
+                            {% elif message.tags == 'success' %}Succès
+                            {% elif message.tags == 'warning' %}Attention
+                            {% else %}Info{% endif %}
+                        </strong>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form and form.errors %}
+                <div class="alert alert-danger">
+                    <strong>Erreurs :</strong>
+                    <ul style="margin: 6px 0 0 16px;">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Formulaire multi-étapes -->
+            <form method="post" novalidate id="reg-form">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="EMPLOYE" />
+
+                <div class="slides-container">
+                    <div class="slides-track" id="slides-track">
+
+                        <!-- ========== ÉTAPE 1 : Informations personnelles ========== -->
+                        <div class="slide" id="slide-1">
+                            <div class="slide-title">Informations personnelles</div>
+
+                            <div class="field-row">
+                                <div class="field-group">
+                                    <label for="id_nom">Nom <span class="req">*</span></label>
+                                    <input type="text" name="nom" id="id_nom"
+                                           placeholder="ex: OSSOHOU"
+                                           autocomplete="family-name" maxlength="100" required />
+                                </div>
+                                <div class="field-group">
+                                    <label for="id_prenom">Prénom <span class="req">*</span></label>
+                                    <input type="text" name="prenom" id="id_prenom"
+                                           placeholder="ex: AGBEDJE ABACCUC"
+                                           autocomplete="given-name" maxlength="100" required />
+                                </div>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field-group">
+                                    <label for="id_email">Email <span class="req">*</span></label>
+                                    <input type="email" name="email" id="id_email"
+                                           placeholder="votre.email@enical.com"
+                                           autocomplete="email" maxlength="254" required />
+                                </div>
+                                <div class="field-group">
+                                    <label for="id_filiale">Filiale <span class="req">*</span></label>
+                                    <select name="filiale" id="id_filiale" required>
+                                        <option value="" selected disabled>-- Sélectionnez --</option>
+                                        <option value="GROUP-LD-HOLDINGS">GROUP-LD-HOLDINGS</option>
+                                        <option value="ENICAL">ENICAL</option>
+                                        <option value="TELIGENX">TELIGENX</option>
+                                        <option value="NEXTSKILLS">NEXTSKILLS</option>
+                                        <option value="FAGARAPARTNERS">FAGARAPARTNERS</option>
+                                        <option value="SINIPROPERTY">SINIPROPERTY</option>
+                                        <option value="PRESTIGIM">PRESTIGIM</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="nav-row">
+                                <button type="button" class="btn-next" onclick="goToSlide(2)">
+                                    Suivant 
+                                </button>
+                            </div>
+                            <div class="login-link">
+                                Vous avez déjà un compte ?
+                                <a href="{% url 'achatProcessApp:login' %}">Se connecter</a>
+                            </div>
+                        </div>
+
+                        <!-- ========== ÉTAPE 2 : Sécurité ========== -->
+                        <div class="slide" id="slide-2">
+                            <div class="slide-title">Sécurité</div>
+
+                            <div class="field-row">
+                                <div class="field-group">
+                                    <label for="id_mot_de_passe">
+                                        Mot de passe <span class="req">*</span>
+                                    </label>
+                                    <div class="pw-wrap">
+                                        <input type="password" name="mot_de_passe" id="id_mot_de_passe"
+                                               placeholder="••••••••"
+                                               autocomplete="new-password" minlength="8" required />
+                                        <button type="button" class="pw-toggle"
+                                                onclick="togglePw('id_mot_de_passe', 'icon-pw1')">
+                                            <i id="icon-pw1" class="fa-solid fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <span class="field-hint">Minimum 8 caractères — majuscules, minuscules, chiffres</span>
+                                </div>
+                                <div class="field-group">
+                                    <label for="id_mot_de_passe_confirm">
+                                        Confirmation <span class="req">*</span>
+                                    </label>
+                                    <div class="pw-wrap">
+                                        <input type="password" name="mot_de_passe_confirm"
+                                               id="id_mot_de_passe_confirm"
+                                               placeholder="••••••••"
+                                               autocomplete="new-password" minlength="8" required />
+                                        <button type="button" class="pw-toggle"
+                                                onclick="togglePw('id_mot_de_passe_confirm', 'icon-pw2')">
+                                            <i id="icon-pw2" class="fa-solid fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <span class="field-hint">Entrez le même mot de passe</span>
+                                </div>
+                            </div>
+
+                            <div class="nav-row">
+                                <button type="button" class="btn-back" onclick="goToSlide(1)">
+                                    Retour
+                                </button>
+                                <button type="button" class="btn-next" onclick="goToSlide(3)">
+                                    Suivant 
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ========== ÉTAPE 3 : Consentement ========== -->
+                        <div class="slide" id="slide-3">
+                            <div class="slide-title">Consentement</div>
+
+                            <div class="check-item">
+                                <input type="checkbox" id="id_terms" required />
+                                <label for="id_terms">
+                                    J'accepte les <a href="#" target="_blank">conditions d'utilisation</a>
+                                    et la <a href="#" target="_blank">politique de confidentialité</a>
+                                    <span class="req">*</span>
+                                </label>
+                            </div>
+
+                            <div class="check-item">
+                                <input type="checkbox" id="id_notif" name="notif" />
+                                <label for="id_notif">
+                                    J'accepte de recevoir les notifications liées à mon compte
+                                    (emails de suivi, alertes engagements)
+                                </label>
+                            </div>
+
+                            <div class="required-note">
+                                Les champs suivis d'un <span style="color:var(--brand-red);">*</span> sont obligatoires
+                            </div>
+
+                            <div class="nav-row">
+                                <button type="button" class="btn-back" onclick="goToSlide(2)">
+                                     Retour
+                                </button>
+                                <button type="button" class="btn-next green" onclick="submitForm()">
+                                     Créer mon compte
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ========== ÉTAPE 4 : Succès (affichée après soumission réussie) ========== -->
+                        <div class="slide" id="slide-4">
+                            <div class="success-slide">
+                                <div class="success-icon"></div>
+                                <div class="success-title">Compte créé avec succès !</div>
+                                <div class="success-sub">
+                                    Votre compte a été créé. Vous pouvez maintenant vous connecter
+                                    à la plateforme Achat Process.
+                                </div>
+                                <div style="margin-top: 20px;">
+                                    <a href="{% url 'achatProcessApp:login' %}"
+                                       class="btn-next"
+                                       style="display:inline-block;padding:0 32px;text-decoration:none;line-height:42px;border-radius:10px;">
+                                        Se connecter 
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- /slides-track -->
+                </div><!-- /slides-container -->
+
+            </form>
+
+        </div><!-- /reg-right -->
+    </div><!-- /reg-card -->
+</div><!-- /reg-wrapper -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    
+    let currentSlide = 1;
+    const totalSlides = 4;
+
+    function goToSlide(n) {
+        if (n === 2 && !validateSlide1()) return;
+        if (n === 3 && !validateSlide2()) return;
+
+        currentSlide = n;
+        document.getElementById('slides-track').style.transform =
+            `translateX(-${(n - 1) * 100}%)`;
+        updateStepper(n);
+    }
+
+    function updateStepper(active) {
+        for (let i = 1; i <= totalSlides; i++) {
+            const dot  = document.getElementById('dot-' + i);
+            const line = document.getElementById('line-' + i);
+            if (!dot) continue;
+
+            dot.className = 'step-dot';
+            if (i < active)       dot.classList.add('done');
+            else if (i === active) dot.classList.add('active');
+
+            if (line) {
+                line.className = 'step-line' + (i < active ? ' done' : '');
+            }
+        }
+    }
+
+    function validateSlide1() {
+        const nom     = document.getElementById('id_nom');
+        const prenom  = document.getElementById('id_prenom');
+        const email   = document.getElementById('id_email');
+        const filiale = document.getElementById('id_filiale');
+        const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        let ok = true;
+
+        [nom, prenom, filiale].forEach(f => {
+            if (!f.value.trim()) { mark(f, false); ok = false; }
+            else mark(f, true);
+        });
+
+        if (!emailRx.test(email.value)) { mark(email, false); ok = false; }
+        else mark(email, true);
+
+        if (!ok) alert('Veuillez remplir tous les champs obligatoires (étape 1).');
+        return ok;
+    }
+
+   
+    function validateSlide2() {
+        const pw1 = document.getElementById('id_mot_de_passe');
+        const pw2 = document.getElementById('id_mot_de_passe_confirm');
+        let ok = true;
+
+        if (pw1.value.length < 8) {
+            mark(pw1, false);
+            alert('Le mot de passe doit contenir au minimum 8 caractères.');
+            ok = false;
+        } else {
+            mark(pw1, true);
+        }
+
+        if (pw1.value !== pw2.value) {
+            mark(pw2, false);
+            if (ok) alert('Les mots de passe ne correspondent pas.');
+            ok = false;
+        } else {
+            mark(pw2, true);
+        }
+
+        return ok;
+    }
+
+    
+    function submitForm() {
+        const terms = document.getElementById('id_terms');
+        if (!terms.checked) {
+            alert('Vous devez accepter les conditions d\'utilisation.');
+            return;
+        }
+        document.getElementById('reg-form').submit();
+    }
+
+  
+    function mark(el, valid) {
+        el.style.borderColor = valid ? '' : 'var(--brand-red)';
+    }
+
+  
+    function togglePw(inputId, iconId) {
+        const inp  = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            inp.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+   
+    document.getElementById('id_mot_de_passe_confirm').addEventListener('input', function () {
+        const pw1 = document.getElementById('id_mot_de_passe').value;
+        mark(this, this.value === pw1 || this.value === '');
+    });
+
+
+    {% if form and form.errors %}
+        goToSlide(1);
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.tags == 'success' %}
+                goToSlide(4);
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+</script>
+{% endblock %}

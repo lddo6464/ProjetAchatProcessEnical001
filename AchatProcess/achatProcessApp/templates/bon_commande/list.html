@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% block title %}Bons de Commande | LD-HOLDINGS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --teal:       #0d6e78;
+        --teal-dark:  #084b54;
+        --teal-deep:  #004346;
+        --teal-light: #e8f5f7;
+        --teal-mid:   #c5e4e8;
+        --text-dark:  #0d2a35;
+        --text-mid:   #2a4a5e;
+        --text-soft:  #6b8190;
+        --border:     #e5e7eb;
+        --bg-page:    #f4f6f8;
+        --bg-card:    #ffffff;
+        --transition: all 0.18s ease;
+    }
+
+    .page-body {
+        background: var(--bg-page);
+        padding: 28px 28px 56px !important;
+        max-width: 1400px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    /* ===== EN-TÊTE ===== */
+    .create-header-card {
+        background: #ffffff;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        border-radius: 12px;
+        padding: 20px 24px;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+        margin-left: 15px;
+    }
+    .create-header-card h1 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.3rem; font-weight: 700;
+        color: var(--text-dark); margin: 0 0 4px;
+    }
+    .create-header-card p {
+        font-size: 0.85rem; color: var(--text-soft); margin: 0;
+    }
+
+    /* ===== RÉSUMÉ (STATS) ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+        margin-left: 15px;
+        margin-right: 15px;
+    }
+    .stat-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 20px 22px;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        transition: var(--transition);
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(13,110,120,0.1);
+    }
+    .stat-card.card-green { border-left: 4px solid #0d6e78; }
+    .stat-card.card-green strong { color: #059669; }
+    .stat-card.card-amber { border-left: 4px solid #d97706; }
+    .stat-card.card-amber strong { color: #d97706; }
+    .stat-card.card-blue { border-left: 4px solid #0369a1; }
+    .stat-card.card-blue strong { color: #0369a1; }
+    .stat-card strong {
+        display: block;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.8rem;
+        color: var(--teal-dark);
+        margin-bottom: 8px;
+    }
+    .stat-card span {
+        display: block;
+        color: var(--text-soft);
+        font-size: 0.85rem;
+    }
+
+    /* ===== BLOC TABLE ===== */
+    .form-section {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+        margin-left: 15px;
+        margin-right: 15px;
+        overflow: hidden;
+    }
+
+    .form-section-header {
+        display: flex; align-items: center; gap: 10px;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+        background: #ffffff;
+    }
+    .form-section-header .sec-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--teal);
+        flex-shrink: 0;
+    }
+    .form-section-header h3 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.85rem; font-weight: 700;
+        color: var(--text-dark); margin: 0;
+    }
+    .form-section-header .count-pill {
+        margin-left: auto;
+        font-size: 0.7rem; font-weight: 700;
+        color: var(--teal-dark); background: var(--teal-mid);
+        border-radius: 999px; padding: 4px 12px;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .scroll-wrap { overflow-x: auto; }
+
+    .bc-table {
+        width: 100%; border-collapse: collapse;
+        min-width: 780px;
+        font-family: 'DM Sans', sans-serif;
+    }
+    .bc-table thead tr {
+        background: var(--teal-light);
+        border-bottom: 1px solid var(--teal-mid);
+    }
+    .bc-table thead th {
+        padding: 12px 16px;
+        font-size: 0.71rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.55px;
+        color: var(--teal-dark);
+        text-align: left;
+        border-right: 1px solid var(--teal-mid);
+    }
+    .bc-table thead th:last-child { border-right: none; }
+    .bc-table tbody tr {
+        border-bottom: 1px solid #f0f2f4;
+        transition: background 0.12s;
+    }
+    .bc-table tbody tr:hover { background: #fafbfc; }
+    .bc-table tbody tr:last-child { border-bottom: none; }
+    .bc-table td {
+        padding: 14px 16px;
+        font-size: 0.88rem;
+        color: var(--text-mid);
+        vertical-align: middle;
+        border-right: 1px solid #f0f2f4;
+    }
+    .bc-table td:last-child { border-right: none; }
+
+    .ref-num {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800; color: var(--teal-dark);
+        font-size: 0.9rem;
+    }
+    .demande-ref {
+        font-weight: 700; color: var(--teal);
+        font-family: 'DM Sans', sans-serif;
+    }
+    .amount-cell {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 800; color: var(--text-dark);
+        font-size: 0.9rem;
+    }
+    .fournisseur-name {
+        font-weight: 600; color: var(--text-dark);
+    }
+
+    /* ===== BADGES URGENCE ===== */
+    .urgency-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 5px 12px; border-radius: 999px;
+        font-size: 0.75rem; font-weight: 700;
+        font-family: 'DM Sans', sans-serif;
+    }
+    .urgency-high { background: #fce7f3; color: #9d174d; border: 1px solid #f9a8d4; }
+    .urgency-med  { background: #ffedd5; color: #b45309; border: 1px solid #fdba74; }
+    .urgency-low  { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    /* ===== BOUTONS ===== */
+    .btn-generate {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 8px 16px;
+        background: var(--teal-deep);
+        color: #fff; border: none; border-radius: 8px;
+        font-size: 0.8rem; font-weight: 700;
+        font-family: 'DM Sans', sans-serif;
+        text-decoration: none; transition: var(--transition);
+        white-space: nowrap; cursor: pointer;
+    }
+    .btn-generate:hover {
+        background: var(--teal-dark);
+        transform: translateY(-1px);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .btn-pdf {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 8px 16px;
+        background: #fff; 
+        color: #600707;
+        border: 1px solid #180101;
+        border-radius: 8px;
+        font-size: 0.8rem; font-weight: 700;
+        font-family: 'DM Sans', sans-serif;
+        text-decoration: none; transition: var(--transition);
+        white-space: nowrap; cursor: pointer;
+    }
+    .btn-pdf:hover {
+        background: #b91c1c;
+        border-color: #b91c1c;
+        transform: translateY(-1px);
+        text-decoration: none;
+        color: #fff;
+    }
+
+    .empty-state {
+        text-align: center; padding: 50px 20px;
+        color: var(--text-soft);
+        font-family: 'DM Sans', sans-serif; font-size: 0.94rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+        .stats-grid { grid-template-columns: 1fr; }
+        .page-body { padding: 16px 14px 40px !important; }
+        .bc-table { min-width: 100%; }
+        .form-section-header { flex-wrap: wrap; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===== EN-TÊTE ===== -->
+<div class="create-header-card">
+    <h1>Bons de Commande</h1>
+    <p>Générez un bon de commande après validation du DFCG ou du Président, puis téléchargez le PDF.</p>
+</div>
+
+<!-- ===== STATISTIQUES ===== -->
+<div class="stats-grid">
+    <div class="stat-card card-green">
+        <strong>{{ demandes_eligibles|length }}</strong>
+        <span>Demandes éligibles prêtes à générer</span>
+    </div>
+    <div class="stat-card card-amber">
+        <strong>{{ bons_commande|length }}</strong>
+        <span>Bons de commande générés</span>
+    </div>
+    {% comment %} <div class="stat-card card-blue">
+        <strong>Synthèse</strong>
+        <span>Suivi rapide des priorités et des actions à traiter</span>
+    </div> {% endcomment %}
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} rounded-3 border-0 shadow-sm mb-3">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<!-- ===== BLOC 1 : DEMANDES ÉLIGIBLES ===== -->
+<div class="form-section">
+    <div class="form-section-header">
+        <span class="sec-dot"></span>
+        <h3>Demandes éligibles</h3>
+        <span class="count-pill">{{ demandes_eligibles|length }} demande{{ demandes_eligibles|length|pluralize }}</span>
+    </div>
+    <div class="scroll-wrap">
+        <table class="bc-table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>NOM</th>
+                    <th>Nature</th>
+                    <th>Articles</th>
+                    <th>Montant</th>
+                    <th>Filiale</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for demande in demandes_eligibles %}
+                    <tr>
+                        <td><span class="ref-num">N°{{ demande.id }}</span></td>
+                        <td style="font-weight:600;">{{ demande.user.prenom }} {{ demande.user.nom }}</td>
+                        <td>{{ demande.designation|default:"-" }}</td>
+                        <td style="text-align:center; font-weight:700;">{{ demande.nb_articles_eligibles|default:"0" }}</td>
+                        <td><span class="amount-cell">{{ demande.montant_articles_eligibles|floatformat:0 }} FCFA</span></td>
+                        <td>
+
+                            {{demande.user.get_filiale_display}}
+                           
+                            {% comment %} {{ demande.get_urgence_display }} {% endcomment %}
+                            <!-- {% if demande.urgence == 'TRES_URGENT' %}
+                                <span class="urgency-badge urgency-high">Très urgent</span>
+                            {% elif demande.urgence == 'URGENT' %}
+                                <span class="urgency-badge urgency-med"> Urgent</span>
+                            {% else %}
+                                <span class="urgency-badge urgency-low">Normale</span>
+                            {% endif %} -->
+                        </td>
+                        <td>{{ demande.get_type_achat_display }}</td>
+                        <td>
+                            <a class="btn-generate" href="{% url 'achatProcessApp:generate_bc' demande.id %}">
+                                + Générer BC
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                Aucune demande éligible pour le moment.
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== BLOC 2 : BONS DE COMMANDE GÉNÉRÉS ===== -->
+<div class="form-section">
+    <div class="form-section-header">
+        <span class="sec-dot"></span>
+        <h3>Bons de commande générés</h3>
+        <span class="count-pill">{{ bons_commande|length }} BC</span>
+    </div>
+    <div class="scroll-wrap">
+        <table class="bc-table">
+            <thead>
+                <tr>
+                    <th>N° BC</th>
+                    <th>Demande</th>
+                    <th>Fournisseur</th>
+                    <th>Nature</th>
+                    <th>Filiale</th>
+                    <th>Articles</th>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Télécharger PDF</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bc in bons_commande %}
+                    <tr>
+                        <td><span class="ref-num">{{ bc.numero_bc }}</span></td>
+                        <td><span class="demande-ref">N°{{ bc.demande.id }}</span></td>
+                        <td><span class="fournisseur-name">{{ bc.fournisseur.nom_fournisseur }}</span></td>
+                        <td>{{ bc.demande.designation|default:"-" }}</td>
+                        <td><span class="filiale-name">{{ bc.demande.user.get_filiale_display }}</span></td>
+                        <td style="text-align:center; font-weight:700;">{{ bc.articles.count }}</td>
+                        <td style="color:var(--text-soft); font-size:0.82rem;">{{ bc.date_generation|date:"d/m/Y H:i" }}</td>
+                        <td><span class="amount-cell">{{ bc.montant_total|floatformat:0 }} FCFA</span></td>
+                        <td>
+                            <a class="btn-pdf" href="{% url 'achatProcessApp:telecharger_bc' bc.id %}">
+                                <svg width="50" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                Aucun bon de commande généré.
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

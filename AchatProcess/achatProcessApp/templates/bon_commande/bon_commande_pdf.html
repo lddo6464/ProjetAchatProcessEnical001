@@ -1,0 +1,271 @@
+{% comment %} <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bon de Commande {{ bon_commande.numero_bc }}</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --accent-bg: #eff6ff;
+        }
+
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            font-size: 14px; 
+            color: var(--text-dark); 
+            background-color: var(--bg-light);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header moderne */
+        .header { 
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-title-area { text-align: left; }
+        
+        .title { 
+            font-size: 24px; 
+            font-weight: 800; 
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .header-meta {
+            text-align: right;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        /* Style des boîtes */
+        .box { 
+            background: #ffffff;
+            border: 1px solid var(--border-color); 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+
+        .label { 
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary-color);
+            font-weight: 700; 
+            margin-bottom: 12px; 
+            display: block;
+            border-bottom: 1px inset var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        /* Mise en page des détails */
+        .grid-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            margin-bottom: 8px;
+        }
+
+        .detail-item strong {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* Focus sur le prix total */
+        .total-highlight {
+            background: var(--accent-bg);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 1.1em;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .price {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Statut Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header { flex-direction: column; text-align: center; }
+            .header-title-area, .header-meta { text-align: center; width: 100%; }
+            .container { padding: 20px; }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-title-area">
+            <div class="title">Bon de Commande</div>
+            <div style="font-weight: 600;">{{ bon_commande.numero_bc }}</div>
+        </div>
+        <div class="header-meta">
+            <div>Émis le :</div>
+            <div style="color: var(--text-dark); font-weight: 600;">{{ bon_commande.date_generation|date:"d/m/Y H:i" }}</div>
+        </div>
+    </div>
+
+    <div class="box">
+        <span class="label">Détails de la Demande</span>
+        <div class="grid-details">
+            <div class="detail-item"><strong>ID Demande:</strong> {{ bon_commande.demande.id }}</div>
+            <div class="detail-item"><strong>Description:</strong> {{ bon_commande.demande.description }}</div>
+            <div class="detail-item"><strong>Désignation:</strong> {{ bon_commande.demande.designation|default:"-" }}</div>
+            <div class="detail-item"><strong>Quantité:</strong> {{ bon_commande.demande.quantite|default:"-" }}</div>
+        </div>
+        
+        <div class="total-highlight">
+            <div class="grid-details">
+                <div>Prix unitaire: <span class="price">{% if bon_commande.demande.prix_unitaire %}{{ bon_commande.demande.prix_unitaire|floatformat:2 }} FCFA{% else %}-{% endif %}</span></div>
+                <div>Sous-total: <span class="price">{% if bon_commande.sous_total %}{{ bon_commande.sous_total|floatformat:2 }} FCFA{% else %}{{ bon_commande.montant_total|floatformat:0 }} FCFA{% endif %}</span></div>
+                <div>TVA: <span class="price">{% if bon_commande.tva %}{{ bon_commande.tva|floatformat:2 }} FCFA{% else %}-{% endif %}</span></div>
+            </div>
+            <div style="margin-top: 10px; font-size: 1.2em; color: var(--primary-color);">
+                <strong>Montant total : {{ bon_commande.montant_total|floatformat:0 }} FCFA</strong>
+            </div>
+        </div>
+        <div style="margin-top: 15px;">
+            <span class="status-badge">{{ bon_commande.get_statut_bc_display }}</span>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        <div class="box">
+            <span class="label">Fournisseur</span>
+            <div style="font-weight: 700; font-size: 1.1em; margin-bottom: 5px;">{{ bon_commande.fournisseur.nom_fournisseur }}</div>
+            <div style="color: var(--text-light);">{{ bon_commande.fournisseur.adresse }}</div>
+            <div style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: var(--primary-color);"></span> {{ bon_commande.fournisseur.mail }} <br>
+                <span style="color: var(--primary-color);"></span> {{ bon_commande.fournisseur.contact }}
+            </div>
+        </div>
+
+        <div class="box">
+            <span class="label">Conditions</span>
+            <div class="detail-item"><strong>Paiement:</strong> {{ bon_commande.conditions_commerciales|default:"-" }}</div>
+            <div class="detail-item"><strong>Moyen:</strong> {{ bon_commande.get_moyen_paiement_display|default:"-" }}</div>
+            <div class="detail-item"><strong>Livraison:</strong> {{ bon_commande.delai_livraison|default:"-" }}</div>
+            <div class="detail-item"><strong>Adresse:</strong> {{ bon_commande.adresse_livraison|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html> {% endcomment %}
+
+
+
+
+{% comment %}=============================================== {% endcomment %}
+
+{% comment %} <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Bon de Commande {{ bon_commande.numero_bc }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 12px; color: #111; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .title { font-size: 18px; font-weight: bold; }
+        .box { border: 1px solid #ccc; padding: 10px; margin-bottom: 12px; }
+        .label { font-weight: bold; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">BON DE COMMANDE</div>
+        <div>{{ bon_commande.numero_bc }}</div>
+        <div>Date : {{ bon_commande.date_generation|date:"d/m/Y H:i" }}</div>
+    </div>
+
+    <div class="box">
+        <div class="label">Demande</div>
+        <div>N°: {{ bon_commande.demande.id }} :: {{ bon_commande.demande.description }}</div>
+        <div>Désignation : {{ bon_commande.demande.designation|default:"-" }}</div>
+        <div>Quantité : {{ bon_commande.demande.quantite|default:"-" }}</div>
+        <div>Prix unitaire :
+            {% if bon_commande.demande.prix_unitaire %}
+                {{ bon_commande.demande.prix_unitaire|floatformat:2 }} FCFA
+            {% else %}
+                -
+            {% endif %}
+        </div>
+        <div>Sous-total :
+            {% if bon_commande.sous_total %}
+                {{ bon_commande.sous_total|floatformat:2 }} FCFA
+            {% else %}
+                {{ bon_commande.montant_total|floatformat:0 }} FCFA
+            {% endif %}
+        </div>
+        <div>TVA :
+            {% if bon_commande.tva %}
+                {{ bon_commande.tva|floatformat:2 }} FCFA
+            {% else %}
+                -
+            {% endif %}
+        </div>
+        <div>Montant total : {{ bon_commande.montant_total|floatformat:0 }} FCFA</div>
+        <div>Statut BC : {{ bon_commande.get_statut_bc_display }}</div>
+    </div>
+
+    <div class="box">
+        <div class="label">Fournisseur</div>
+        <div>{{ bon_commande.fournisseur.nom_fournisseur }}</div>
+        <div>{{ bon_commande.fournisseur.adresse }}</div>
+        <div>{{ bon_commande.fournisseur.mail }} | {{ bon_commande.fournisseur.contact }}</div>
+    </div>
+
+    <div class="box">
+        <div class="label">Conditions</div>
+        <div>Conditions Commerciales : {{ bon_commande.conditions_commerciales|default:"-" }}</div>
+        <div>Moyen de paiement : {{ bon_commande.get_moyen_paiement_display|default:"-" }}</div>
+        <div>Délai de livraison : {{ bon_commande.delai_livraison|default:"-" }}</div>
+        <div>Adresse de livraison : {{ bon_commande.adresse_livraison|default:"-" }}</div>
+    </div>
+</body>
+</html>  {% endcomment %}

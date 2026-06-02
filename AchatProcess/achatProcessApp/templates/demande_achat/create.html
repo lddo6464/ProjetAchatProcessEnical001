@@ -1,0 +1,736 @@
+{% extends "base.html" %}
+
+{% block title %}Nouvelle Demande | LD-HOLDINGS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --teal:       #0d6e78;
+        --teal-dark:  #084b54;
+        --teal-deep:  #004346;
+        --teal-light: #e8f5f7;
+        --teal-mid:   #c5e4e8;
+        --text-dark:  #0d2a35;
+        --text-mid:   #2a4a5e;
+        --text-soft:  #6b8190;
+        --border:     #e5e7eb;
+        --bg-page:    #f4f6f8;
+        --bg-card:    #ffffff;
+        --input-bg:   #f9fafb;
+        --transition: all 0.18s ease;
+    }
+
+    .page-body {
+        background: var(--bg-page);
+        padding: 28px 28px 56px !important;
+        max-width: 860px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    /* ===== EN-TÊTE ===== */
+    .create-header-card {
+        background: #ffffff;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        border-radius: 12px;
+        padding: 20px 24px;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-top: 32px;
+        margin-bottom: 24px;
+        margin-left: 15px;
+        max-width: auto px;
+    }
+    .create-header-card h1 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.3rem; font-weight: 700;
+        color: var(--text-dark); margin: 0 0 4px;
+    }
+    .create-header-card p {
+        font-size: 0.85rem; color: var(--text-soft); margin: 0;
+    }
+
+    /* ===== SECTION CARD ===== */
+    .form-section {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 16px;
+        margin-left: 15px;
+        overflow: hidden;
+    }
+
+    .cards-row {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+    .cards-row .form-section {
+        flex: 1;
+        margin-bottom: 0;
+    }
+
+    .form-section-header {
+        display: flex; align-items: center; gap: 10px;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+    .form-section-header .sec-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--teal);
+        flex-shrink: 0;
+    }
+    .form-section-header h3 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.85rem; font-weight: 700;
+        color: var(--text-dark); margin: 0;
+    }
+
+    .form-section-body { padding: 20px 22px; }
+
+    /* ===== GRILLE CHAMPS ===== */
+    .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+    .span2 { grid-column: span 2; }
+
+    .field-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .field-label {
+        font-size: 0.79rem; font-weight: 600;
+        color: var(--text-mid);
+        font-family: 'DM Sans', sans-serif;
+    }
+    .field-label .opt {
+        font-weight: 400; color: var(--text-soft); font-size: 0.75rem;
+    }
+
+    input[type="text"], input[type="number"], input[type="date"],
+    input[type="file"], select, textarea {
+        width: 100%; padding: 9px 12px;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: var(--text-dark);
+        font-family: 'DM Sans', sans-serif;
+        transition: var(--transition);
+        box-sizing: border-box; outline: none; appearance: none;
+    }
+    textarea { resize: vertical; min-height: 82px; }
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230d6e78' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px; cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--teal);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(13,110,120,0.08);
+    }
+    input[type="file"] {
+        padding: 7px 12px; font-size: 0.82rem; color: var(--text-soft);
+    }
+
+    /* ===== TABLEAU ARTICLES ===== */
+    .articles-wrap {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .articles-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.855rem;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* Thead */
+    .articles-table thead tr {
+        background: #f3f4f6;
+        border-bottom: 1px solid var(--border);
+    }
+    .articles-table thead th {
+        padding: 9px 10px;
+        font-size: 0.71rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.55px;
+        color: var(--text-soft);
+        text-align: left; white-space: nowrap;
+        border-right: 1px solid var(--border);
+    }
+    .articles-table thead th:last-child { border-right: none; text-align: center; width: 42px; }
+    .articles-table thead th.th-num   { width: 38px; text-align: center; }
+    .articles-table thead th.th-qty   { width: 88px; }
+    .articles-table thead th.th-pu    { width: 130px; }
+
+    /* Tbody */
+    .articles-table tbody tr {
+        border-bottom: 1px solid #f0f2f4;
+        transition: background 0.12s;
+    }
+    .articles-table tbody tr:last-child { border-bottom: none; }
+    .articles-table tbody tr:hover { background: #fafbfc; }
+
+    .articles-table tbody td {
+        padding: 6px 6px;
+        vertical-align: middle;
+        border-right: 1px solid #f0f2f4;
+    }
+    .articles-table tbody td:last-child { border-right: none; text-align: center; }
+    .articles-table tbody td.td-num {
+        text-align: center; color: #adb5bd;
+        font-size: 0.75rem; font-weight: 600;
+        padding: 0 6px;
+    }
+
+    /* Inputs dans le tableau */
+    .articles-table input[type="text"],
+    .articles-table input[type="number"],
+    .articles-table textarea {
+        padding: 7px 9px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        font-size: 0.855rem;
+        transition: var(--transition);
+    }
+    .articles-table input[type="text"]:hover,
+    .articles-table input[type="number"]:hover,
+    .articles-table textarea:hover {
+        border-color: var(--border);
+        background: #fff;
+    }
+    .articles-table input[type="text"]:focus,
+    .articles-table input[type="number"]:focus,
+    .articles-table textarea:focus {
+        border-color: var(--teal);
+        background: #fff;
+        box-shadow: 0 0 0 2px rgba(13,110,120,0.08);
+    }
+    .articles-table textarea {
+        min-height: 34px; resize: none; height: 34px;
+    }
+
+    /* Tfoot */
+    .articles-table tfoot tr {
+        background: #fafafa;
+        border-top: 1px solid var(--border);
+    }
+    .articles-table tfoot td {
+        padding: 10px 12px;
+    }
+
+    /* ===== BOUTON AJOUTER LIGNE ===== */
+    .btn-add-row {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 6px 14px;
+        background: #fff;
+        border: 1px dashed var(--teal-mid);
+        border-radius: 7px;
+        font-size: 0.8rem; font-weight: 600;
+        color: var(--teal);
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        transition: var(--transition);
+    }
+    .btn-add-row:hover {
+        background: var(--teal-light);
+        border-color: var(--teal);
+        border-style: solid;
+    }
+
+    /* ===== BOUTON SUPPRIMER LIGNE ===== */
+    .btn-del-row {
+        width: 26px; height: 26px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        color: #c0c8d0;
+        cursor: pointer; transition: var(--transition); font-size: 11px;
+    }
+    .btn-del-row:hover {
+        background: #fee2e2; border-color: #fecaca; color: #dc2626;
+    }
+
+    /* ===== BANDEAU MONTANT ===== */
+    .montant-band {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 13px 18px;
+        background: var(--teal-light);
+        border: 1px solid var(--teal-mid);
+        border-radius: 10px;
+        margin-top: 0;
+    }
+    .montant-band .mont-label {
+        font-size: 0.85rem; font-weight: 600; color: var(--text-mid);
+        display: flex; align-items: center; gap: 8px;
+    }
+    .montant-band .mont-label i { color: var(--teal); }
+    .montant-band .mont-value {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.1rem; font-weight: 800; color: var(--teal-dark);
+    }
+
+    /* ===== BOUTONS SOUMISSION ===== */
+    .form-actions {
+        display: flex; align-items: center; gap: 10px;
+        margin-top: 6px;
+        margin-bottom: 24px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .btn-submit {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 24px;
+        background: var(--teal-deep);
+        color: #fff; border: none; border-radius: 9px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.88rem; font-weight: 700;
+        cursor: pointer; transition: var(--transition);
+        box-shadow: 0 2px 8px rgba(0,67,70,0.22);
+        white-space: nowrap;
+    }
+    .btn-submit:hover {
+        background: var(--teal-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(0,67,70,0.28);
+    }
+    .btn-cancel {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 10px 18px;
+        background: #fff;
+        color: var(--text-soft);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.86rem; font-weight: 500;
+        text-decoration: none; cursor: pointer; transition: var(--transition);
+        white-space: nowrap;
+    }
+    .btn-cancel:hover {
+        background: #f3f4f6;
+        color: var(--text-dark);
+        text-decoration: none;
+    }
+
+    /* ===== CHATBOX ===== */
+    #chatbox {
+        display: none; position: fixed; bottom: 96px; right: 28px;
+        width: 360px; max-width: 90vw; height: 470px; z-index: 1001;
+        background: #fff; border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.13);
+        overflow: hidden; flex-direction: column;
+        border: 1px solid var(--border);
+    }
+    .chat-header {
+        background: var(--teal-deep); color: #fff;
+        padding: 13px 18px; font-weight: 600;
+        display: flex; justify-content: space-between; align-items: center;
+        font-family: 'Poppins', sans-serif; font-size: 13.5px;
+    }
+    #chat-messages {
+        flex: 1; overflow-y: auto; padding: 14px;
+        background: #f9fafb;
+        display: flex; flex-direction: column; gap: 9px;
+    }
+    .message {
+        max-width: 82%; padding: 9px 13px;
+        border-radius: 12px; font-size: 13px; line-height: 1.5;
+    }
+    .assistant-msg {
+        align-self: flex-start; background: #fff; color: var(--text-dark);
+        border: 1px solid var(--border); border-bottom-left-radius: 3px;
+    }
+    .user-msg {
+        align-self: flex-end; background: var(--teal-deep); color: #fff;
+        border-bottom-right-radius: 3px;
+    }
+    #chat-form {
+        display: flex; padding: 11px; gap: 8px;
+        background: #fff; border-top: 1px solid var(--border);
+    }
+    #chat-input {
+        flex: 1; border: 1px solid var(--border);
+        padding: 8px 12px; border-radius: 18px; outline: none;
+        font-size: 13px; font-family: 'DM Sans', sans-serif;
+        background: var(--input-bg);
+    }
+    #chat-input:focus { border-color: var(--teal); background: #fff; }
+    #send-btn {
+        background: var(--teal-deep); color: #fff; border: none;
+        border-radius: 50%; width: 34px; height: 34px;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 680px) {
+        .field-grid { grid-template-columns: 1fr; }
+        .span2 { grid-column: span 1; }
+        .page-body { padding: 16px 14px 40px !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===== EN-TÊTE ===== -->
+<div class="create-header-card">
+    <h1>Nouvelle demande d'achat</h1>
+    <p>Renseignez les informations ci-dessous pour soumettre votre demande.</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} rounded-3 border-0 shadow-sm mb-3">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger rounded-3 border-0 shadow-sm mb-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="cards-row">
+        <!-- ===== SECTION 1 : Informations générales ===== -->
+        <div class="form-section">
+            <div class="form-section-header">
+                <span class="sec-dot"></span>
+                <h3>Informations générales</h3>
+            </div>
+            <div class="form-section-body">
+                <div class="field-grid">
+                    <div class="field-wrap span2">
+                        <label class="field-label">Nature de la demande</label>
+                        {{ form.designation }}
+                        {% if form.designation.errors %}<div class="text-danger small mt-1">{{ form.designation.errors }}</div>{% endif %}
+                    </div>
+                    <div class="field-wrap span2">
+                        <label class="field-label">Justification détaillée</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 4 : Budget ===== -->
+        <div class="form-section">
+            <div class="form-section-header">
+                <span class="sec-dot"></span>
+                <h3>Budget estimé</h3>
+            </div>
+            <div class="form-section-body">
+                <div class="montant-band">
+                    <span class="mont-label">
+                        <i class="fas fa-coins"></i>
+                        Montant total estimé
+                    </span>
+                    <span class="mont-value" id="montant-total-display">0 FCFA</span>
+                </div>
+                <input type="hidden" id="montant-total-affiche" value="0">
+                <p class="small mb-0 mt-2" style="color:var(--text-soft);">
+                    <i class="fas fa-info-circle me-1" style="color:var(--teal);"></i>
+                    Calculé automatiquement à partir des articles non modifiable.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECTION 2 : Paramètres ===== -->
+    <div class="form-section">
+        <div class="form-section-header">
+            <span class="sec-dot"></span>
+            <h3>Informations supplémentaires</h3>
+        </div>
+        <div class="form-section-body">
+            <div class="field-grid">
+                <div class="field-wrap">
+                    <label class="field-label">Date limite de besoin</label>
+                    {{ form.date_besoin }}
+                </div>
+                {% comment %} <div class="field-wrap">
+                    <label class="field-label">Niveau d'urgence</label>
+                    {{ form.urgence }}
+                    {% if form.urgence.errors %}<div class="text-danger small mt-1">{{ form.urgence.errors }}</div>{% endif %}
+                </div>  {% endcomment %}
+                <div class="field-wrap">
+                    <label class="field-label">Catégorie d'achat</label>
+                    {{ form.type_achat }}
+                    {% if form.type_achat.errors %}<div class="text-danger small mt-1">{{ form.type_achat.errors }}</div>{% endif %}
+                </div>
+                <div class="field-wrap">
+                    <label class="field-label">Origine de l'achat</label>
+                    {{ form.origine_achat }}
+                    {% if form.origine_achat.errors %}<div class="text-danger small mt-1">{{ form.origine_achat.errors }}</div>{% endif %}
+                </div>
+                <div class="field-wrap">
+                    <label class="field-label">Type de dépense</label>
+                    {{ form.type_depense }}
+                    {% if form.type_depense.errors %}<div class="text-danger small mt-1">{{ form.type_depense.errors }}</div>{% endif %}
+                </div>
+                <div class="field-wrap">
+                    <label class="field-label">Devis <span class="opt">(optionnel)</span></label>
+                    {{ form.devis }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECTION 3 : Articles ===== -->
+    <div class="form-section">
+        <div class="form-section-header">
+            <span class="sec-dot"></span>
+            <h3>Articles</h3>
+        </div>
+        <div class="form-section-body">
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}
+                <div class="alert alert-danger rounded-3 border-0 shadow-sm mb-3">{{ formset.non_form_errors }}</div>
+            {% endif %}
+
+            <div class="articles-wrap">
+                <table class="articles-table">
+                    <thead>
+                        <tr>
+                            <th class="th-num">N°</th>
+                            <th>Nom de l'article</th>
+                            <th>Description</th>
+                            <th class="th-qty">Quantité</th>
+                            <th class="th-pu">Prix unitaire (FCFA)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="articles-tbody">
+                        {% for article_form in formset %}
+                        <tr class="article-row-tr">
+                            {% for hidden in article_form.hidden_fields %}{{ hidden }}{% endfor %}
+                            <td class="td-num row-num">{{ forloop.counter }}</td>
+                            <td>{{ article_form.nom_article }}</td>
+                            <td>{{ article_form.description }}</td>
+                            <td>{{ article_form.quantite }}</td>
+                            <td>{{ article_form.prix_unitaire }}</td>
+                            <td>
+                                <div style="display:none;">{{ article_form.DELETE }}</div>
+                                <button type="button" class="btn-del-row js-remove-article" title="Supprimer">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% if article_form.errors %}
+                        <tr>
+                            <td colspan="6" class="text-danger small" style="padding:4px 12px;">{{ article_form.errors }}</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="6">
+                                <button type="button" id="add-article-btn" class="btn-add-row">
+                                    <i class="fas fa-plus"></i> Ajouter une ligne
+                                </button>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Template ligne vide -->
+            <template id="empty-article-template">
+                <tr class="article-row-tr">
+                    {% with article_form=formset.empty_form %}
+                    {% for hidden in article_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <td class="td-num row-num">—</td>
+                    <td>{{ article_form.nom_article }}</td>
+                    <td>{{ article_form.description }}</td>
+                    <td>{{ article_form.quantite }}</td>
+                    <td>{{ article_form.prix_unitaire }}</td>
+                    <td>
+                        <div style="display:none;">{{ article_form.DELETE }}</div>
+                        <button type="button" class="btn-del-row js-remove-article" title="Supprimer">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                    {% endwith %}
+                </tr>
+            </template>
+        </div>
+    </div>
+
+    <!-- ===== BOUTONS ===== -->
+    <div class="form-actions">
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-paper-plane"></i>
+            Soumettre la demande
+        </button>
+        <a href="{% url 'achatProcessApp:list_demandes' %}" class="btn-cancel">
+            Abandonner
+        </a>
+    </div>
+
+</form>
+
+<!-- ===== CHATBOT ===== -->
+<button id="open-chat"
+    style="position:fixed;bottom:28px;right:28px;z-index:1000;border-radius:50%;width:52px;height:52px;background:var(--teal-deep);color:#fff;border:none;box-shadow:0 4px 14px rgba(0,67,70,0.30);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.2s;"
+    onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+    <i class="fas fa-comment-dots"></i>
+</button>
+
+<div id="chatbox">
+    <div class="chat-header">
+        <span><i class="fas fa-robot me-2"></i>Assistant Achat</span>
+        <span id="close-chat" style="cursor:pointer;font-size:20px;line-height:1;">&times;</span>
+    </div>
+    <div id="chat-messages"></div>
+    <form id="chat-form">
+        <input id="chat-input" type="text" placeholder="Écrivez votre message..." autocomplete="off">
+        <button type="submit" id="send-btn"><i class="fas fa-paper-plane" style="font-size:11px;"></i></button>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ===== CHAT ===== */
+const openBtn     = document.getElementById('open-chat');
+const chatBox     = document.getElementById('chatbox');
+const closeBtn    = document.getElementById('close-chat');
+const chatForm    = document.getElementById('chat-form');
+const chatInput   = document.getElementById('chat-input');
+const chatMessages= document.getElementById('chat-messages');
+
+openBtn.onclick  = () => { chatBox.style.display = 'flex'; openBtn.style.display = 'none'; };
+closeBtn.onclick = () => { chatBox.style.display = 'none'; openBtn.style.display = 'flex'; };
+
+function appendMessage(sender, text) {
+    const d = document.createElement('div');
+    d.classList.add('message', sender === 'assistant' ? 'assistant-msg' : 'user-msg');
+    d.textContent = text.replace(/\*/g, '');
+    chatMessages.appendChild(d);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+chatForm.onsubmit = function(e) {
+    e.preventDefault();
+    const msg = chatInput.value.trim();
+    if (!msg) return;
+    appendMessage('user', msg);
+    chatInput.value = '';
+    fetch("{% url 'achatProcessApp:assistant_achat_chat' %}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+        body: JSON.stringify({ message: msg })
+    })
+    .then(r => r.json())
+    .then(data => appendMessage('assistant', data.reply))
+    .catch(() => appendMessage('assistant', "Désolé, une erreur est survenue."));
+};
+window.addEventListener('DOMContentLoaded', () => {
+    const userName = "{{ user.get_full_name|default:user.nom }}";
+    setTimeout(() => appendMessage('assistant', `Bonjour ${userName} ! Quel article ou service souhaitez-vous acquérir ?`), 500);
+});
+
+/* ===== FORMSET ARTICLES ===== */
+(function () {
+    const tbody      = document.getElementById('articles-tbody');
+    const displayEl  = document.getElementById('montant-total-display');
+    const addBtn     = document.getElementById('add-article-btn');
+    const totalForms = document.getElementById('id_articles-TOTAL_FORMS');
+    const tpl        = document.getElementById('empty-article-template');
+
+    if (!tbody || !totalForms || !tpl) return;
+
+  
+    function renumber() {
+        let n = 1;
+        tbody.querySelectorAll('tr.article-row-tr').forEach(row => {
+            if (row.style.display === 'none') return;
+            const cell = row.querySelector('.row-num');
+            if (cell) cell.textContent = n++;
+        });
+    }
+
+
+    function toNum(v) {
+        return parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')) || 0;
+    }
+    function formatFcfa(v) {
+        return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(v) + ' FCFA';
+    }
+
+  
+    function recalc() {
+        let total = 0;
+        tbody.querySelectorAll('tr.article-row-tr').forEach(row => {
+            if (row.style.display === 'none') return;
+            const del = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+            if (del && del.checked) return;
+            const qte = toNum(row.querySelector('input[name$="-quantite"]')?.value);
+            const pu  = toNum(row.querySelector('input[name$="-prix_unitaire"]')?.value);
+            total += qte * pu;
+        });
+        if (displayEl) displayEl.textContent = formatFcfa(total);
+    }
+
+    
+    function setEnabled(row, on) {
+        row.querySelectorAll('input, select, textarea').forEach(el => {
+            if ((el.name || '').endsWith('-DELETE')) { el.disabled = false; return; }
+            el.disabled = !on;
+        });
+    }
+
+
+    function bindRow(row) {
+        setEnabled(row, true);
+        row.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('input', recalc);
+            el.addEventListener('change', recalc);
+        });
+        const delBtn = row.querySelector('.js-remove-article');
+        if (delBtn) {
+            delBtn.addEventListener('click', () => {
+                const visible = [...tbody.querySelectorAll('tr.article-row-tr')]
+                                .filter(r => r.style.display !== 'none');
+                if (visible.length <= 1) return;
+                const chk = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+                if (chk) chk.checked = true;
+                setEnabled(row, false);
+                row.style.display = 'none';
+                renumber();
+                recalc();
+            });
+        }
+    }
+
+    addBtn.addEventListener('click', () => {
+        const idx  = parseInt(totalForms.value, 10);
+        const html = tpl.innerHTML.replaceAll('__prefix__', idx);
+        const wrap = document.createElement('tbody');
+        wrap.innerHTML = html.trim();
+        const newRow = wrap.firstElementChild;
+        tbody.appendChild(newRow);
+        totalForms.value = idx + 1;
+        bindRow(newRow);
+        renumber();
+        recalc();
+        newRow.querySelector('input[name$="-nom_article"]')?.focus();
+    });
+
+    /* -- init -- */
+    tbody.querySelectorAll('tr.article-row-tr').forEach(bindRow);
+    renumber();
+    recalc();
+})();
+</script>
+{% endblock %}

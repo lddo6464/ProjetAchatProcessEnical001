@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Demandes | Achat Process{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+  --tl:    #0d6e78;
+  --tl-dk: #084b54;
+  --tl-dp: #004346;
+  --tl-lt: #e8f5f7;
+  --tl-md: #c5e4e8;
+  --tx-dk: #0d2a35;
+  --tx-md: #2a4a5e;
+  --tx-sf: #6b8190;
+}
+.page-body { padding: 24px 24px 48px; }
+
+/* En-tête */
+.pg-hdr { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+.pg-ttl h2 { font-family:'Poppins',sans-serif; font-size:1.35rem; font-weight:800; color:var(--tx-dk); margin:0; }
+.pg-ttl p  { font-size:.82rem; color:var(--tx-sf); margin:3px 0 0; }
+.filiale-tag { display:inline-block; background:var(--tl-lt); color:var(--tl-dp); border:1px solid var(--tl-md); padding:3px 10px; border-radius:20px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; }
+.btn-new { display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,var(--tl-dp),var(--tl)); color:#fff; padding:9px 20px; border-radius:10px; font-size:.85rem; font-weight:700; text-decoration:none; box-shadow:0 4px 12px rgba(13,110,120,.25); transition:all .2s; }
+.btn-new:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(13,110,120,.35); color:#fff; text-decoration:none; }
+
+/* Barre d'outils */
+.toolbar { display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+.srch-wrap { position:relative; flex:1; min-width:220px; }
+.srch-ico  { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--tx-sf); font-size:12px; pointer-events:none; }
+.srch-inp  { width:100%; padding:8px 11px 8px 34px; border:1px solid rgba(13,110,120,.2); border-radius:10px; font-size:.85rem; color:var(--tx-dk); background:#fff; outline:none; transition:border-color .2s,box-shadow .2s; }
+.srch-inp:focus { border-color:var(--tl); box-shadow:0 0 0 3px rgba(13,110,120,.08); }
+.filter-tabs { display:flex; gap:4px; flex-wrap:wrap; }
+.ftab { background:#fff; border:1px solid #e2e8f0; color:var(--tx-md); padding:6px 13px; border-radius:8px; font-size:.78rem; font-weight:600; cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:5px; }
+.ftab:hover { background:var(--tl-lt); border-color:var(--tl-md); color:var(--tl-dp); }
+.ftab.active { background:var(--tl); color:#fff; border-color:var(--tl); }
+.ftab .cnt { background:rgba(255,255,255,.25); padding:1px 5px; border-radius:9px; font-size:.7rem; font-weight:700; }
+.ftab:not(.active) .cnt { background:#f1f5f9; color:var(--tx-sf); }
+.view-toggle, .vbtn, .cards-grid, .d-card { display: none !important; }
+.vbtn { background:#fff; border:none; color:var(--tx-sf); padding:7px 13px; cursor:pointer; font-size:14px; transition:all .15s; }
+
+/* Vue cartes */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(295px,1fr)); gap:14px; }
+.d-card { background:#fff; border-radius:14px; border:1px solid rgba(13,110,120,.1); border-left:4px solid var(--tl-md); padding:16px; box-shadow:0 1px 8px rgba(13,110,120,.06); transition:transform .18s,box-shadow .18s; }
+.d-card:hover { transform:translateY(-2px); box-shadow:0 5px 18px rgba(13,110,120,.12); }
+.d-card.g-ec { border-left-color:#d97706; }
+.d-card.g-vl { border-left-color:#059669; }
+.d-card.g-rf { border-left-color:#dc2626; }
+.d-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:11px; gap:8px; flex-wrap:wrap; }
+.ref-badge { background:var(--tl-lt); color:var(--tl-dk); border:1px solid var(--tl-md); font-family:'Poppins',sans-serif; font-weight:800; font-size:.74rem; padding:3px 9px; border-radius:6px; display:inline-block; }
+.d-rows { display:flex; flex-direction:column; margin-bottom:11px; }
+.d-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 8px; font-size:.82rem; border-bottom:1px solid #dde3e8; background:#fff; }
+.d-row:last-child { border-bottom:none; }
+.d-lbl { font-size:.68rem; font-weight:700; color:var(--tx-sf); text-transform:uppercase; letter-spacing:.3px; min-width:70px; flex-shrink:0; }
+.d-val { font-size:.82rem; color:var(--tx-dk); text-align:right; }
+.d-foot { display:flex; align-items:center; justify-content:flex-end; gap:5px; flex-wrap:wrap; padding:8px 8px 0; border-top:1px solid rgba(13,110,120,.07); }
+
+/* Vue tableau */
+.tbl-wrap { background:#fff; border-radius:16px; border:1px solid rgba(13,110,120,.1); box-shadow:0 2px 16px rgba(13,110,120,.07); overflow:hidden; }
+.dem-tbl { width:100%; border-collapse:collapse; }
+.dem-tbl thead tr { background:#c5e4e8; }
+.dem-tbl thead th { color:var(--tx-dk); font-size:.71rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:12px 14px; text-align:left; white-space:nowrap; border:none; }
+.dem-tbl tbody td { padding:10px 14px; vertical-align:middle; font-size:.83rem; color:var(--tx-dk); border-bottom:1px solid #e5e7eb; }
+.dem-tbl tbody tr:last-child td { border-bottom:none; }
+.dem-tbl tbody tr:hover td { background:var(--tl-lt) !important; }
+
+/* Boutons d'action */
+.ba       { display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:7px; font-size:.71rem; font-weight:700; text-decoration:none; border:none; cursor:pointer; transition:transform .15s,box-shadow .15s; line-height:1.4; white-space:nowrap; }
+.ba:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,.1); text-decoration:none; }
+.ba-v       { background:var(--tl-lt); color:var(--tl-dk); border:1px solid var(--tl-md); }
+.ba-v:hover { background:var(--tl-md); color:var(--tl-dp); }
+.ba-e       { background:#fef3c7; color:#92400e; border:1px solid #fde68a; }
+.ba-e:hover { background:#f59e0b; color:#fff; border-color:#f59e0b; }
+.ba-d       { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
+.ba-d:hover { background:#ef4444; color:#fff; border-color:#ef4444; }
+
+/* État vide */
+.empty-st   { text-align:center; padding:56px 20px; }
+.empty-ico  { width:68px; height:68px; border-radius:50%; background:var(--tl-lt); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; }
+.empty-ico i { font-size:26px; color:var(--tl); }
+.empty-st h4 { font-family:'Poppins',sans-serif; font-weight:800; color:var(--tx-dk); margin-bottom:6px; font-size:1rem; }
+.empty-st p  { color:var(--tx-sf); font-size:.86rem; }
+
+/* Badge articles tableau */
+.art-btn { display:inline-flex; align-items:center; gap:5px; background:var(--tl-lt); border:1px solid var(--tl-md); border-radius:20px; padding:3px 10px; font-size:.74rem; font-weight:600; color:var(--tl-dk); cursor:pointer; transition:background .15s; white-space:nowrap; }
+.art-btn:hover { background:var(--tl-md); color:var(--tl-dp); }
+.art-cnt { background:var(--tl-dp); color:#fff; border-radius:50%; width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; flex-shrink:0; }
+
+/* En-tête carte */
+.pg-hdr-card { background:#fff; border:1px solid rgba(13,110,120,.12); border-left:4px solid var(--tl); border-radius:14px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; box-shadow:0 2px 12px rgba(13,110,120,.07); flex-wrap:wrap; }
+.pg-hdr-inner { display:flex; align-items:center; gap:14px; }
+.pg-hdr-icon { width:46px; height:46px; border-radius:12px; background:linear-gradient(135deg,var(--tl-dp),var(--tl)); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 4px 12px rgba(13,110,120,.25); }
+.pg-hdr-icon i { color:#fff; font-size:18px; }
+
+@media(max-width:768px) {
+  .toolbar { flex-direction:column; align-items:stretch; }
+  .view-toggle { align-self:flex-end; }
+  .cards-grid { grid-template-columns:1fr; }
+}
+@media(max-width:520px) {
+  .pg-hdr-card { flex-direction:column; align-items:flex-start; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
+      <i class="fas fa-info-circle me-2"></i> {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- En-tête de page -->
+  <div class="pg-hdr-card">
+    <div class="pg-hdr-inner">
+      <div class="pg-hdr-icon"><i class="fas fa-file-invoice"></i></div>
+      <div class="pg-ttl">
+        <h2>Mes Demandes d'Achat</h2>
+        <!-- <p>{{ user.prenom }} {{ user.nom }} &nbsp;&middot;&nbsp; </p> -->
+        <p><span class="filiale-tag">{{ user.get_filiale_display }}</span></p>
+      </div>
+    </div>
+    <a href="{% url 'achatProcessApp:create_demande' %}" class="btn-new">
+      <i class="fas fa-plus"></i> Nouvelle Demande
+    </a>
+  </div>
+
+  <!-- Barre d'outils -->
+  <div class="toolbar">
+    <div class="srch-wrap">
+      <i class="fas fa-search srch-ico"></i>
+      <input type="text" id="srchInp" class="srch-inp" placeholder="Rechercher par N°, Nature, type...">
+    </div>
+    <div class="filter-tabs">
+      <button class="ftab active" data-f="all">Tout <span class="cnt" id="c-all">0</span></button>
+      <button class="ftab" data-f="ec">En cours <span class="cnt" id="c-ec">0</span></button>
+      <button class="ftab" data-f="vl">Validées <span class="cnt" id="c-vl">0</span></button>
+      <button class="ftab" data-f="rf">Refusées / Reprendre <span class="cnt" id="c-rf">0</span></button>
+    </div>
+    <!-- view-toggle removed: table view only -->
+  </div>
+
+  <!-- Aucun résultat filtré -->
+  <div id="emptyFiltered" class="empty-st" style="display:none;">
+    <div class="empty-ico"><i class="fas fa-search"></i></div>
+    <h4>Aucun résultat</h4>
+    <p>Aucune demande ne correspond à votre recherche ou au filtre sélectionné.</p>
+  </div>
+
+  <!-- ===== VUE CARTES ===== -->
+  <div id="cardView" class="cards-grid">
+
+    {% for d in demandes %}
+    <div class="d-card g-ec d-item" data-g="ec"
+         data-s="{{ d.id }} {{ d.designation|lower|default:'' }} {{ d.get_type_achat_display|lower }} {{ d.statut|lower }}">
+      <div class="d-card-top">
+          <span >N°{{ d.id }}</span>
+        </div>
+      <div class="d-rows">
+        <div class="d-row"><span class="d-lbl">Nature</span><span class="d-val" style="max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ d.designation|default:'—' }}">{{ d.designation|default:"—" |truncatechars:30 }}</span></div>
+        <div class="d-row"><span class="d-lbl">Type</span><span class="d-val">{{ d.get_type_achat_display }}</span></div>
+        <div class="d-row"><span class="d-lbl">Articles</span><span class="d-val">{% if d.articles_en_attente_dg %}<span>{{ d.articles_en_attente_dg|length }}</span>{% else %}<span style="color:var(--tx-sf);">—</span>{% endif %}</span></div>
+        <div class="d-row"><span class="d-lbl">Montant</span><span class="d-val" style="font-weight:700;color:var(--tl-dk);">{{ d.montant|floatformat:0 }} FCFA</span></div>
+        <div class="d-row"><span class="d-lbl">Statut</span><span class="d-val">
+          {{ d.get_statut_display }}
+        </span></div>
+        <div class="d-row"><span class="d-lbl">Date</span><span class="d-val" style="font-size:.79rem;color:var(--tx-sf);">{{ d.date_soumission|date:"d/m/Y" }}</span></div>
+      </div>
+      <div class="d-foot">
+        <a href="{% url 'achatProcessApp:demande_detail' d.id %}" class="ba ba-v"><i class="fas fa-eye"></i> Voir</a>
+        <a href="{% url 'achatProcessApp:edit_demande' d.id %}" class="ba ba-e"><i class="fas fa-pen"></i> Modifier</a>
+        {% if d.statut == 'EN_ATTENTE_DO' %}
+        <form method="post" action="{% url 'achatProcessApp:delete_demande' d.id %}" class="d-inline" onsubmit="return confirm('Supprimer cette demande ?')">
+          {% csrf_token %}<button type="submit" class="ba ba-d"><i class="fas fa-trash"></i></button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    {% for d in demandes_validees %}
+    <div class="d-card g-vl d-item" data-g="vl"
+         data-s="{{ d.id }} {{ d.designation|lower|default:'' }} {{ d.get_type_achat_display|lower }} {{ d.statut|lower }}">
+      <div class="d-card-top">
+        <span >N°{{ d.id }}</span>
+      </div>
+      <div class="d-rows">
+        <div class="d-row"><span class="d-lbl">Nature</span><span class="d-val" style="max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ d.designation|default:'—' }}">{{ d.designation|default:"—" |truncatechars:30 }}</span></div>
+        <div class="d-row"><span class="d-lbl">Type</span><span class="d-val">{{ d.get_type_achat_display }}</span></div>
+        <div class="d-row"><span class="d-lbl">Articles</span><span class="d-val">{% if d.articles_en_attente_dg %}<span>{{ d.articles_en_attente_dg|length }}</span>{% else %}<span style="color:var(--tx-sf);">—</span>{% endif %}</span></div>
+        <div class="d-row"><span class="d-lbl">Montant</span><span class="d-val" style="font-weight:700;color:var(--tl-dk);">{{ d.montant|floatformat:0 }} FCFA</span></div>
+        <div class="d-row"><span class="d-lbl">Statut</span><span class="d-val">
+          {{ d.get_statut_display }}
+        </span></div>
+        <div class="d-row"><span class="d-lbl">Date</span><span class="d-val" style="font-size:.79rem;color:var(--tx-sf);">{{ d.date_soumission|date:"d/m/Y" }}</span></div>
+      </div>
+      <div class="d-foot">
+        <a href="{% url 'achatProcessApp:demande_detail' d.id %}" class="ba ba-v"><i class="fas fa-eye"></i> Voir</a>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% for d in demandes_refusees %}
+    <div class="d-card g-rf d-item" data-g="rf"
+         data-s="{{ d.id }} {{ d.designation|lower|default:'' }} {{ d.get_type_achat_display|lower }} {{ d.statut|lower }}">
+      <div class="d-card-top">
+        <span class="ref-badge">N°{{ d.id }}</span>
+      </div>
+      <div class="d-rows">
+        <div class="d-row"><span class="d-lbl">Nature</span><span class="d-val" style="max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ d.designation|default:'—' }}">{{ d.designation|default:"—" |truncatechars:30 }}</span></div>
+        <div class="d-row"><span class="d-lbl">Type</span><span class="d-val">{{ d.get_type_achat_display }}</span></div>
+        <div class="d-row"><span class="d-lbl">Articles</span><span class="d-val">{% if d.articles_refusees %}<span>{{ d.articles_refusees|length }}</span>{% else %}<span style="color:var(--tx-sf);">—</span>{% endif %}</span></div>
+        <div class="d-row"><span class="d-lbl">Montant</span><span class="d-val" style="font-weight:700;color:#dc2626;">{{ d.montant|floatformat:0 }} FCFA</span></div>
+        <div class="d-row"><span class="d-lbl">Statut</span><span class="d-val">
+          {{ d.get_statut_display }}
+        </span></div>
+        <div class="d-row"><span class="d-lbl">Date</span><span class="d-val" style="font-size:.79rem;color:var(--tx-sf);">{{ d.date_soumission|date:"d/m/Y" }}</span></div>
+      </div>
+      <div class="d-foot">
+        <a href="{% url 'achatProcessApp:demande_detail' d.id %}" class="ba ba-v"><i class="fas fa-eye"></i> Voir</a>
+        <a href="{% url 'achatProcessApp:edit_demande' d.id %}" class="ba ba-e"><i class="fas fa-redo-alt"></i> Reprendre</a>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if not demandes and not demandes_validees and not demandes_refusees %}
+    <div style="grid-column:1/-1;">
+      <div class="empty-st">
+        <div class="empty-ico"><i class="fas fa-box-open"></i></div>
+        <h4>Aucune demande pour le moment</h4>
+        <p>Cliquez sur <strong>Nouvelle Demande</strong> pour créer votre première demande d'achat.</p>
+      </div>
+    </div>
+    {% endif %}
+
+  </div><!-- /cardView -->
+
+  <!-- ===== VUE TABLEAU ===== -->
+  <div id="tableView" class="tbl-wrap" style="display:none;">
+    <div style="overflow-x:auto;">
+      <table class="dem-tbl">
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Nature</th>
+            <th>Type d'achat</th>
+            <th style="text-align:center;">Articles</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th style="text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          {% for d in demandes %}
+          <tr class="d-item" data-g="ec"
+              data-s="{{ d.id }} {{ d.designation|lower|default:'' }} {{ d.get_type_achat_display|lower }} {{ d.statut|lower }}">
+            <td>N°{{ d.id }}</td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ d.designation|default:'—' }}"><span style="font-weight:600;">{{ d.designation|default:"—" |truncatechars:28 }}</span></td>
+            <td>{{ d.get_type_achat_display }}</td>
+            <td style="text-align:center;">{% if d.articles_en_attente_dg %}<span>{{ d.articles_en_attente_dg|length }}</span>{% else %}<span style="color:var(--tx-sf);">—</span>{% endif %}</td>
+            <td style="font-weight:700;color:var(--tl-dk);white-space:nowrap;">{{ d.montant|floatformat:0 }} <span style="font-size:.7rem;color:var(--tx-sf);">FCFA</span></td>
+            <td>
+              {{ d.get_statut_display }}
+            </td>
+            <td style="font-size:.8rem;color:var(--tx-sf);white-space:nowrap;">{{ d.date_soumission|date:"d/m/Y" }}</td>
+            <td style="text-align:center;">
+              <div style="display:flex;gap:4px;justify-content:center;align-items:center;">
+                <a href="{% url 'achatProcessApp:demande_detail' d.id %}" class="ba ba-v" title="Voir"><i class="fas fa-eye"></i></a>
+                <a href="{% url 'achatProcessApp:edit_demande' d.id %}" class="ba ba-e" title="Modifier"><i class="fas fa-pen"></i></a>
+                {% if d.statut == 'EN_ATTENTE_DO' %}
+                <form method="post" action="{% url 'achatProcessApp:delete_demande' d.id %}" class="d-inline" onsubmit="return confirm('Supprimer cette demande ?')">
+                  {% csrf_token %}<button type="submit" class="ba ba-d" title="Supprimer"><i class="fas fa-trash"></i></button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+
+          {% for d in demandes_validees %}
+          <tr class="d-item" data-g="vl"
+              data-s="{{ d.id }} {{ d.designation|lower|default:'' }} {{ d.get_type_achat_display|lower }} {{ d.statut|lower }}">
+            <td>N°{{ d.id }}</td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ d.designation|default:'—' }}"><span style="font-weight:600;">{{ d.designation|default:"—" |truncatechars:28 }}</span></td>
+            <td>{{ d.get_type_achat_display }}</td>
+            <td style="text-align:center;">{% if d.articles_en_attente_dg %}<span>{{ d.articles_en_attente_dg|length }}</span>{% else %}<span style="color:var(--tx-sf);">—</span>{% endif %}</td>
+            <td style="font-weight:700;color:var(--tl-dk);white-space:nowrap;">{{ d.montant|floatformat:0 }} <span style="font-size:.7rem;color:var(--tx-sf);">FCFA</span></td>
+            <td>
+              {{ d.get_statut_display }}
+            </td>
+            <td style="font-size:.8rem;color:var(--tx-sf);white-space:nowrap;">{{ d.date_soumission|date:"d/m/Y" }}</td>
+            <td style="text-align:center;">
+              <div style="display:flex;gap:4px;justify-content:center;">
+                <a href="{% url 'achatProcessApp:demande_detail' d.id %}" class="ba ba-v" title="Voir"><i class="fas fa-eye"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+
+          {% for d in demandes_refusees %}
+          <tr class="d-item" data-g="rf"
+              data-s="{{ d.id }} {{ d.designation|lower|default:'' }} {{ d.get_type_achat_display|lower }} {{ d.statut|lower }}">
+            <td>N°{{ d.id }}</td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ d.designation|default:'—' }}"><span style="font-weight:600;">{{ d.designation|default:"—" |truncatechars:28 }}</span></td>
+            <td>{{ d.get_type_achat_display }}</td>
+            <td style="text-align:center;">{% if d.articles_refusees %}<span>{{ d.articles_refusees|length }}</span>{% else %}<span style="color:var(--tx-sf);">—</span>{% endif %}</td>
+            <td style="font-weight:700;color:#dc2626;white-space:nowrap;">{{ d.montant|floatformat:0 }} <span style="font-size:.7rem;color:var(--tx-sf);">FCFA</span></td>
+            <td>
+              {{ d.get_statut_display }}
+            </td>
+            <td style="font-size:.8rem;color:var(--tx-sf);white-space:nowrap;">{{ d.date_soumission|date:"d/m/Y" }}</td>
+            <td style="text-align:center;">
+              <div style="display:flex;gap:4px;justify-content:center;">
+                <a href="{% url 'achatProcessApp:demande_detail' d.id %}" class="ba ba-v" title="Voir"><i class="fas fa-eye"></i></a>
+                <a href="{% url 'achatProcessApp:edit_demande' d.id %}" class="ba ba-e" title="Reprendre"><i class="fas fa-redo-alt"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+
+          {% if not demandes and not demandes_validees and not demandes_refusees %}
+          <tr>
+            <td colspan="8">
+              <div class="empty-st">
+                <div class="empty-ico"><i class="fas fa-box-open"></i></div>
+                <h4>Aucune demande pour le moment</h4>
+                <p>Créez votre première demande d'achat.</p>
+              </div>
+            </td>
+          </tr>
+          {% endif %}
+
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /tableView -->
+
+</div><!-- /page-body -->
+
+{% for d in demandes %}
+<div class="modal fade" id="mart-{{ d.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,var(--tl-dp),var(--tl));color:#fff;">
+        <h6 class="modal-title mb-0 fw-bold"><i class="fas fa-boxes me-2"></i>Articles — N°{{ d.id }} &middot; {{ d.designation|default:'—'|truncatechars:40 }}</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% if d.articles_en_attente_dg %}
+        <table class="table mb-0" style="font-size:.84rem;">
+          <thead style="background:#f6fafb;"><tr><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);">Article</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:60px;text-align:center;">Qté</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:140px;text-align:right;">Prix unit.</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:120px;text-align:center;">Statut</th></tr></thead>
+          <tbody>{% for a in d.articles_en_attente_dg %}<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px;font-weight:500;">{{ a.nom_article }}</td><td style="padding:10px 14px;text-align:center;">{{ a.quantite }}</td><td style="padding:10px 14px;text-align:right;color:var(--tx-sf);">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td><td style="padding:10px 14px;text-align:center;">{{ a.get_statut_article_display }}</td></tr>{% endfor %}</tbody>
+        </table>
+        {% else %}<div class="text-center text-muted py-4">Aucun article associé.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% for d in demandes_validees %}
+<div class="modal fade" id="mart-{{ d.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#065f46,#059669);color:#fff;">
+        <h6 class="modal-title mb-0 fw-bold"><i class="fas fa-check-circle me-2"></i>Articles — N°{{ d.id }} &middot; {{ d.designation|default:'—'|truncatechars:40 }}</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% if d.articles_en_attente_dg %}
+        <table class="table mb-0" style="font-size:.84rem;">
+          <thead style="background:#f6fafb;"><tr><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);">Article</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:60px;text-align:center;">Qté</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:140px;text-align:right;">Prix unit.</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:120px;text-align:center;">Statut</th></tr></thead>
+          <tbody>{% for a in d.articles_en_attente_dg %}<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px;font-weight:500;">{{ a.nom_article }}</td><td style="padding:10px 14px;text-align:center;">{{ a.quantite }}</td><td style="padding:10px 14px;text-align:right;color:var(--tx-sf);">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td><td style="padding:10px 14px;text-align:center;">{{ a.get_statut_article_display }}</td></tr>{% endfor %}</tbody>
+        </table>
+        {% else %}<div class="text-center text-muted py-4">Aucun article associé.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% for d in demandes_refusees %}
+<div class="modal fade" id="mart-{{ d.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#7f1d1d,#991b1b);color:#fff;">
+        <h6 class="modal-title mb-0 fw-bold"><i class="fas fa-ban me-2"></i>Articles — N°{{ d.id }} &middot; {{ d.designation|default:'—'|truncatechars:40 }}</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% if d.articles_refusees %}
+        <table class="table mb-0" style="font-size:.84rem;">
+          <thead style="background:#f6fafb;"><tr><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);">Article</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:60px;text-align:center;">Qté</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:140px;text-align:right;">Prix unit.</th><th style="padding:10px 14px;font-size:.71rem;text-transform:uppercase;color:var(--tx-sf);width:120px;text-align:center;">Statut</th></tr></thead>
+          <tbody>{% for a in d.articles_refusees %}<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px;font-weight:500;">{{ a.nom_article }}</td><td style="padding:10px 14px;text-align:center;">{{ a.quantite }}</td><td style="padding:10px 14px;text-align:right;color:var(--tx-sf);">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td><td style="padding:10px 14px;text-align:center;">{{ a.get_statut_article_display }}</td></tr>{% endfor %}</tbody>
+        </table>
+        {% else %}<div class="text-center text-muted py-4">Aucun article associé.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<script>
+(function () {
+  var cardView      = document.getElementById('cardView');
+  var tableView     = document.getElementById('tableView');
+  var bCard         = document.getElementById('bCard');
+  var bTable        = document.getElementById('bTable');
+  var srchInp       = document.getElementById('srchInp');
+  var emptyFiltered = document.getElementById('emptyFiltered');
+  var currentFilter = 'all';
+
+  /* Table-only view: hide cards and show table by default */
+  if (cardView) cardView.style.display = 'none';
+  if (tableView) tableView.style.display = '';
+  if (bCard) bCard.classList.remove('active');
+  if (bTable) bTable.classList.add('active');
+
+  /* Onglets filtre */
+  document.querySelectorAll('.ftab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.ftab').forEach(function (t) { t.classList.remove('active'); });
+      this.classList.add('active');
+      currentFilter = this.dataset.f;
+      applyFilters();
+    });
+  });
+
+  /* Recherche */
+  srchInp.addEventListener('input', applyFilters);
+
+  /* Appliquer filtres */
+  function applyFilters() {
+    var q       = srchInp.value.trim().toLowerCase();
+    var items   = document.querySelectorAll('.d-item');
+    var visible = 0;
+    items.forEach(function (item) {
+      var g    = item.dataset.g;
+      var s    = (item.dataset.s || '').toLowerCase();
+      var show = (currentFilter === 'all' || g === currentFilter) && (!q || s.indexOf(q) !== -1);
+      item.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    var total = items.length;
+    emptyFiltered.style.display = (visible === 0 && total > 0) ? '' : 'none';
+    restripeTable();
+  }
+
+  
+  function restripeTable() {
+    var rows = Array.from(
+      document.querySelectorAll('#tableView tbody tr.d-item')
+    ).filter(function (r) { return r.style.display !== 'none'; });
+    rows.forEach(function (r, i) {
+      r.style.background = '#ffffff';
+    });
+  }
+
+  /* Compteurs des onglets — basé sur les cartes pour éviter les doublons */
+  function updateCounts() {
+    var ec = 0, vl = 0, rf = 0;
+    document.querySelectorAll('#cardView .d-item').forEach(function (item) {
+      var g = item.dataset.g;
+      if (g === 'ec') ec++;
+      else if (g === 'vl') vl++;
+      else if (g === 'rf') rf++;
+    });
+    document.getElementById('c-all').textContent = ec + vl + rf;
+    document.getElementById('c-ec').textContent  = ec;
+    document.getElementById('c-vl').textContent  = vl;
+    document.getElementById('c-rf').textContent  = rf;
+  }
+
+  updateCounts();
+  applyFilters();
+})();
+</script>
+
+{% endblock %}

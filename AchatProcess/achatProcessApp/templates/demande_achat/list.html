@@ -1,0 +1,411 @@
+{% comment %} {% comment %} {% extends "base.html" %}
+{% block title %}Mes Demandes - Achat Process{% endblock %}
+{% block body_class %}{% endblock %}
+{% block extra_css %}
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --dark-color: #343a40;
+            --light-color: #f8f9fa;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 15px 0;
+        }
+        .navbar-brand { 
+            font-weight: 700; 
+            font-size: 24px; 
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-nav .nav-link { 
+            color: rgba(255,255,255,0.9) !important; 
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .navbar-nav .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+            color: white !important;
+        }
+        .navbar-nav .nav-link.active {
+            background: rgba(255,255,255,0.2);
+        }
+        .user-info {
+            background: rgba(255,255,255,0.15);
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+        }
+        .main-container { padding: 30px 0; }
+        .page-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid;
+        }
+        .stat-card.total { border-color: var(--info-color); }
+        .stat-card.success { border-color: var(--success-color); }
+        .stat-card.warning { border-color: var(--warning-color); }
+        .stat-card.danger { border-color: var(--danger-color); }
+        .stat-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .stat-card p {
+            margin: 5px 0 0 0;
+            font-size: 13px;
+            color: #6c757d;
+        }
+        .filter-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: var(--light-color);
+            color: var(--dark-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            border: none;
+            padding: 15px;
+        }
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            border-color: #f0f0f0;
+        }
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        .badge-en-attente {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-validee {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-refusee {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-normale {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        .badge-urgente {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-tres-urgente {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        .alert { border-radius: 10px; border: none; }
+        @media (max-width: 768px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            .table {
+                font-size: 14px;
+            }
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'achatProcessApp:dashboard' %}">
+                <i class="fas fa-shopping-cart"></i>
+                Achat Process
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'achatProcessApp:dashboard' %}">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'achatProcessApp:list_demandes' %}">
+                            <i class="fas fa-list"></i> Mes Demandes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'achatProcessApp:create_demande' %}">
+                            <i class="fas fa-plus-circle"></i> Nouvelle Demande
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <span class="user-info">
+                            <i class="fas fa-user"></i>
+                            {{ user.prenom }} {{ user.nom }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'achatProcessApp:logout' %}">
+                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid main-container">
+        <!-- MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- HEADER -->
+        <div class="page-header">
+            {% comment %} <i class="fas fa-list"></i> {% endcomment %}
+            {% comment %} <h1> Mes Demandes d'Achat</h1>
+            <p>Consultez et gérez toutes vos demandes d'achat</p>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-row">
+            <div class="stat-card total">
+                <h3>{{ total_demandes }}</h3>
+                <p><i class="fas fa-file-alt"></i> Total Demandes</p>
+            </div>
+            <div class="stat-card success">
+                <h3>{{ validees }}</h3>
+                <p><i class="fas fa-check-circle"></i> Validées</p>
+            </div>
+            <div class="stat-card warning">
+                <h3>{{ en_attente }}</h3>
+                <p><i class="fas fa-clock"></i> En Attente</p>
+            </div>
+            <div class="stat-card danger">
+                <h3>{{ refusees }}</h3>
+                <p><i class="fas fa-times-circle"></i> Refusées</p>
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filter-card">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Statut</label>
+                    <select name="statut" class="form-select">
+                        <option value="">-- Tous --</option>
+                        <option value="EN_ATTENTE_DG">En attente DG</option>
+                        <option value="EN_ATTENTE_DO">En attente DO</option>
+                        <option value="EN_ATTENTE_PRESIDENT">En attente Président</option>
+                        <option value="VALIDEE_PRESIDENT">Validée</option>
+                        <option value="BON_COMMANDE_GENERE">BC généré</option>
+                        <option value="REFUSEE_DG">Refusée DG</option>
+                        <option value="REFUSEE_DO">Refusée DO</option>
+                        <option value="REFUSEE_PRESIDENT">Refusée Président</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Urgence</label>
+                    <select name="urgence" class="form-select">
+                        <option value="">-- Toutes --</option>
+                        <option value="NORMAL">Normale</option>
+                        <option value="URGENT">Urgente</option>
+                        <option value="TRES_URGENT">Très Urgente</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Recherche</label>
+                    <input type="text" name="search" class="form-control" placeholder="Description, montant...">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div> {% endcomment %}
+
+        {% comment %} <!-- TABLE -->
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                {% comment %} <i class="fas fa-table"></i> {% endcomment %}
+                {% comment %} <h3> Liste des Demandes</h3>
+                <a href="{% url 'achatProcessApp:create_demande' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nouvelle Demande
+                </a>
+            </div> {% endcomment %}
+
+            {% comment %} {% if demandes %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>N°: </th>
+                                <th>Description</th>
+                                <th>Désignation</th>
+                                <th>Quantité</th>
+                                <th>Montant</th>
+                                <th>Type d'Achat</th>
+                                <th>Urgence</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in demandes %}
+                                <tr>
+                                    <td><strong>N°: {{ demande.id }}</strong></td>
+                                    <td>{{ demande.description|truncatewords:8 }}</td>
+                                    <td>{{ demande.designation|default:"-" }}</td>
+                                    <td>{{ demande.quantite|default:"-" }}</td>
+                                    <td><strong>{{ demande.montant|floatformat:0 }} FCFA</strong></td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            {{ demande.get_type_achat_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if demande.urgence == 'NORMAL' %}
+                                            <span class="badge badge-normale">
+                                                <i class="fas fa-circle"></i> Normale
+                                            </span>
+                                        {% elif demande.urgence == 'URGENT' %}
+                                            <span class="badge badge-urgente">
+                                                <i class="fas fa-exclamation-circle"></i> Urgente
+                                            </span>
+                                        {% else %}
+                                            <span class="badge badge-tres-urgente">
+                                                <i class="fas fa-exclamation-triangle"></i> Très Urgente
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if demande.statut == 'BON_COMMANDE_GENERE' %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-file-invoice"></i> BC généré
+                                            </span>
+                                        {% elif 'VALIDEE' in demande.statut %}
+                                            <span class="badge badge-validee">
+                                                <i class="fas fa-check"></i> Validée
+                                            </span>
+                                        {% elif 'REFUSEE' in demande.statut %}
+                                            <span class="badge badge-refusee">
+                                                <i class="fas fa-times"></i> Refusée
+                                            </span>
+                                        {% else %}
+                                            <span class="badge badge-en-attente">
+                                                <i class="fas fa-clock"></i> En attente
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ demande.date_soumission|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> Voir
+                                        </a>
+                                        {% if demande.statut == 'EN_ATTENTE_DG' %}
+                                            <a href="{% url 'achatProcessApp:edit_demande' demande.id %}" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h4>Aucune demande trouvée</h4>
+                    <p>Vous n'avez pas encore créé de demande d'achat.</p>
+                    <a href="{% url 'achatProcessApp:create_demande' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus-circle"></i> Créer ma première demande
+                    </a>
+                </div>
+            {% endif %}
+        </div> {% endcomment %}
+    {% comment %} </div> {% endcomment %}
+
+{% comment %} {% endblock %} {% endcomment %}

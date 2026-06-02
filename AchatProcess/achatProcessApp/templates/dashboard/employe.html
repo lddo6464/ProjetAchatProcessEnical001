@@ -1,0 +1,555 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de Bord | Achat Process{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --teal: #0d6e78;
+    --teal-dark: #084b54;
+    --teal-deep: #004346;
+    --teal-light: #e8f5f7;
+    --teal-mid: #c5e4e8;
+    --text-dark: #0d2a35;
+    --text-mid: #2a4a5e;
+    --text-soft: #6b8190;
+  }
+
+  /* ===== PAGE HEADER ===== */
+  .dash-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .dash-header-icon {
+    width: 54px; height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(13,110,120,0.28);
+  }
+  .dash-header-icon i { color: #fff; font-size: 20px; }
+  .dash-header-text h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--text-dark); margin: 0 0 3px;
+  }
+  .dash-header-text p { font-size: 0.9rem; color: var(--text-soft); margin: 0; }
+  .dash-header-card {
+    background: #ffffff;
+    border: 1px solid rgba(13,110,120,0.15);
+    border-left: 4px solid #0d6e78;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+    flex: 1;
+    min-width: 280px;
+  }
+  .dash-header-card {
+    background: #ffffff;
+    border: 1px solid rgba(13,110,120,0.15);
+    border-left: 4px solid #0d6e78;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+    flex: 1;
+    min-width: 280px;
+  }
+  .filiale-badge {
+    margin-left: auto;
+    background: var(--teal-light);
+    color: var(--teal-deep);
+    border: 1px solid var(--teal-mid);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* ===== STAT CARDS (image style) ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 22px 18px 18px;
+    border: 1px solid rgba(13,110,120,0.15);
+    border-left: 4px solid #0d6e78;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    cursor: default;
+    min-width: 0;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 12px rgba(13,110,120,0.1);
+    border-color: rgba(13,110,120,0.2);
+  }
+  .stat-card.card-green { border-left: 4px solid #0d6e78; }
+  .stat-card.card-amber { border-left: 4px solid #d97706; }
+  .stat-card.card-red   { border-left: 4px solid #dc2626; }
+  .stat-card.card-green .stat-value { color: #059669; }
+  .stat-card.card-amber .stat-value { color: #d97706; }
+  .stat-card.card-red .stat-value { color: #dc2626; }
+  .stat-card.card-green .stat-trend .trend-pct { background: #ecfdf5; color: #0f766e; }
+  .stat-card.card-amber .stat-trend .trend-pct { background: #fef3c7; color: #92400e; }
+  .stat-card.card-red .stat-trend .trend-pct { background: #fee2e2; color: #991b1b; }
+
+  .stat-label {
+    font-size: 0.72rem; font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .stat-bottom {
+    display: flex; align-items: flex-end;
+    justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  }
+  .stat-value {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2.2rem; font-weight: 800;
+    color: var(--text-dark); line-height: 1;
+  }
+
+  .stat-trend {
+    display: flex; flex-direction: column;
+    align-items: flex-end; gap: 3px;
+    padding-bottom: 2px;
+    flex-shrink: 0;
+  }
+  .trend-pct {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 2px 7px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .trend-up   { background: #d1fae5; color: #059669; }
+  .trend-down { background: #fee2e2; color: #dc2626; }
+  .trend-neu  { background: var(--teal-light); color: var(--teal-dark); }
+  .trend-sub  { font-size: 0.7rem; color: var(--text-soft); }
+
+  .stat-icon-bg {
+    position: absolute; bottom: 12px; right: 14px;
+    font-size: 52px; opacity: 0.06;
+    color: var(--teal-deep);
+    pointer-events: none;
+  }
+  .stat-card.card-green .stat-icon-bg { color: #059669; }
+  .stat-card.card-amber .stat-icon-bg { color: #d97706; }
+  .stat-card.card-red   .stat-icon-bg { color: #dc2626; }
+
+  /* ===== CTA BUTTON ===== */
+  .btn-new-demande {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    color: #fff; border: none; border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    box-shadow: 0 4px 16px rgba(13,110,120,0.3);
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  .btn-new-demande:hover {
+    color: #fff; text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(13,110,120,0.4);
+  }
+
+  /* ===== TABLE SECTION ===== */
+  .table-section {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(13,110,120,0.08);
+    border: 1px solid rgba(13,110,120,0.08);
+    overflow: hidden;
+  }
+  .table-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid rgba(13,110,120,0.09);
+  }
+  .table-section-header h3 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.98rem; font-weight: 700; color: var(--text-dark); margin: 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .table-section-header h3 .hdr-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    flex-shrink: 0;
+  }
+  .table-count-badge {
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-size: 0.75rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px;
+    border: 1px solid var(--teal-mid);
+  }
+
+  /* ===== TABLE ===== */
+  .dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .dash-table thead {
+    background: #f6fafb;
+    border-bottom: 1px solid rgba(13,110,120,0.10);
+  }
+  .dash-table thead th {
+    color: var(--text-soft);
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.9px;
+    padding: 12px 20px; border: none;
+    white-space: nowrap;
+  }
+  .dash-table thead th:first-child { padding-left: 28px; }
+  .dash-table thead th:last-child  { padding-right: 28px; }
+
+  .dash-table tbody tr {
+    border-bottom: 1px solid rgba(13,110,120,0.055);
+    transition: background 0.15s;
+  }
+  .dash-table tbody tr:last-child { border-bottom: none; }
+  .dash-table tbody tr:hover { background: #f6fafb; }
+  .dash-table tbody tr td {
+    padding: 15px 20px;
+    color: var(--text-mid);
+    vertical-align: middle;
+    border: none;
+  }
+  .dash-table tbody tr td:first-child {
+    padding-left: 28px;
+    border-left: 3px solid transparent;
+  }
+  .dash-table tbody tr:hover td:first-child { border-left-color: var(--teal); }
+  .dash-table tbody tr td:last-child { padding-right: 28px; }
+
+  .ref-badge {
+    display: inline-block;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    border: 1px solid var(--teal-mid);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800; font-size: 0.75rem;
+    padding: 3px 9px; border-radius: 6px;
+  }
+  .desig-cell  { font-weight: 600; color: var(--text-dark); }
+  .date-cell   { color: var(--text-soft); font-size: 0.82rem; }
+  .amount-cell {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700; color: var(--text-dark);
+    white-space: nowrap;
+  }
+
+  /* ===== BADGES ===== */
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+  }
+  .badge-normal      { background: var(--teal-light);  color: var(--teal-deep); border: 1px solid var(--teal-mid); }
+  .badge-urgent      { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-tres-urgent { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-validee     { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+  .badge-attente     { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+  .badge-refusee     { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+  /* ===== ACTION BUTTONS ===== */
+  .action-wrap { display: flex; gap: 6px; align-items: center; }
+  .btn-act {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 8px;
+    font-size: 0.75rem; font-weight: 700;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1.4; white-space: nowrap;
+  }
+  .btn-act:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.10); text-decoration: none; }
+  .btn-act-detail { background: var(--teal-light); color: var(--teal-dark); border: 1px solid var(--teal-mid); }
+  .btn-act-detail:hover { background: var(--teal-mid); color: var(--teal-deep); }
+  .btn-act-edit   { background: linear-gradient(135deg, var(--teal-deep), var(--teal)); color: #fff; border: none; }
+  .btn-act-edit:hover { box-shadow: 0 4px 12px rgba(13,110,120,0.35); }
+  .btn-act-delete { background: #fff0f0; color: #991b1b; border: 1px solid #fecaca; }
+  .btn-act-delete:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 64px 20px; }
+  .empty-state-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .empty-state-icon i    { font-size: 30px; color: var(--teal); }
+  .empty-state h4        { font-family: 'Poppins', sans-serif; font-weight: 800; color: var(--text-dark); margin-bottom: 8px; }
+  .empty-state p         { color: var(--text-soft); font-size: 0.88rem; }
+
+  /* ===== CARD LIST & DEMANDE CARDS ===== */
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .demande-card {
+    background: #ffffff;
+    border: 1px solid rgba(13,110,120,0.15);
+    border-left: 4px solid #0d6e78;
+    border-radius: 12px;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .demande-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(13,110,120,0.12);
+  }
+  .demande-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(13,110,120,0.08);
+    background: #f8fafc;
+  }
+  .demande-card-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .demande-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+  .demande-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(13,110,120,0.06);
+    font-size: 0.85rem;
+  }
+  .demande-card-row:last-child { border-bottom: none; }
+  .demande-card-row:nth-child(odd) { background: #f8fafc; }
+  .demande-card-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .demande-card-value {
+    font-weight: 600;
+    color: var(--text-dark);
+    text-align: right;
+  }
+  .demande-card-footer {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-top: 1px solid rgba(13,110,120,0.08);
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 980px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .dash-header { flex-wrap: wrap; }
+    .filiale-badge { margin-left: 0; }
+  }
+  @media (max-width: 540px) {
+    .stats-row { grid-template-columns: 1fr; }
+    .stat-value { font-size: 2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+
+  <!-- ===== EN-TÊTE ===== -->
+  <div class="dash-header">
+    {% comment %} <div class="dash-header-icon">
+      <i class="fas fa-chart-pie"></i>
+    </div> {% endcomment %}
+    <div class="dash-header-card">
+      
+      <p>Bienvenue, <strong style="color:black;">{{ user.prenom }} {{ user.nom }}</strong> suivez l'état de vos demandes d'achat.</p>
+    </div>
+    <span class="filiale-badge">{{ user.get_filiale_display }}</span>
+  </div>
+
+  <!-- ===== CARTES STATS ===== -->
+  <div class="stats-row">
+
+    <!-- Total -->
+    <div class="stat-card">
+      <span class="stat-label">Total Demandes</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ total_demandes }}</span>
+        <div class="stat-trend">
+          <span class="trend-pct trend-neu"><i class="fas fa-layer-group"></i> Toutes</span>
+          <span class="trend-sub">toutes catégories</span>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Validées -->
+    <div class="stat-card card-green">
+      <span class="stat-label">Validées</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ validees }}</span>
+        <div class="stat-trend">
+          <span class="trend-pct trend-up"><i class="fas fa-arrow-trend-up"></i> Approuvées</span>
+          <span class="trend-sub">demandes validées</span>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- En attente -->
+    <div class="stat-card card-amber">
+      <span class="stat-label">En Attente</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ en_attente }}</span>
+        <div class="stat-trend">
+          <span class="trend-pct trend-neu" style="background:#fef3c7;color:#92400e;"><i class="fas fa-hourglass-half"></i> En cours</span>
+          <span class="trend-sub">en validation</span>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Refusées -->
+    <div class="stat-card card-red">
+      <span class="stat-label">Refusées</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ refusees }}</span>
+        <div class="stat-trend">
+          <span class="trend-pct trend-down"><i class="fas fa-arrow-trend-down"></i> Rejetées</span>
+          <span class="trend-sub">demandes rejetées</span>
+        </div>
+      </div>
+      
+    </div>
+
+  </div>
+
+  <!-- ===== CTA ===== -->
+  <div class="mb-4 d-flex justify-content-end">
+    <a href="{% url 'achatProcessApp:create_demande' %}" class="btn-new-demande">
+      <i class="fas fa-plus"></i> Créer une demande
+    </a>
+  </div>
+
+  <!-- ===== TABLEAU ===== -->
+  <div class="table-section">
+    <div class="table-section-header">
+      <h3>
+        <span class="hdr-dot"></span>
+        Activité récente
+      </h3>
+      {% if demandes %}
+      <span class="table-count-badge">{{ demandes|length }} demande{{ demandes|length|pluralize }}</span>
+      {% endif %}
+    </div>
+
+    {% if demandes %}
+    <div class="table-responsive">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>Réf.</th>
+            <th>Nature</th>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Urgence</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for demande in demandes|slice:":10" %}
+          <tr>
+            <td><span class="ref-badge">N°{{ demande.id }}</span></td>
+            <td><span class="desig-cell">{{ demande.designation }}</span></td>
+            <td><span class="date-cell">{{ demande.date_soumission|date:"d/m/Y" }}</span></td>
+            <td><span class="amount-cell">{{ demande.montant|floatformat:0 }} FCFA</span></td>
+            <td>
+              {% if demande.urgence == 'NORMAL' %}
+                <span class="badge-pill badge-normal"><i class="fas fa-circle" style="font-size:5px;"></i> Normal</span>
+              {% elif demande.urgence == 'URGENT' %}
+                <span class="badge-pill badge-urgent"><i class="fas fa-bolt" style="font-size:9px;"></i> Urgent</span>
+              {% else %}
+                <span class="badge-pill badge-tres-urgent"><i class="fas fa-fire" style="font-size:9px;"></i> Très urgent</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if 'VALIDEE' in demande.statut %}
+                <span class="badge-pill badge-validee"><i class="fas fa-check" style="font-size:9px;"></i> {{ demande.get_statut_display }}</span>
+              {% elif 'REFUSEE' in demande.statut %}
+                <span class="badge-pill badge-refusee"><i class="fas fa-xmark" style="font-size:9px;"></i> {{ demande.get_statut_display }}</span>
+              {% elif demande.statut == 'EN_ATTENTE_PRESIDENT' %}
+                <span class="badge-pill badge-attente"><i class="fas fa-clock" style="font-size:9px;"></i> En attente Président</span>
+              {% else %}
+                <span class="badge-pill badge-attente"><i class="fas fa-clock" style="font-size:9px;"></i> {{ demande.get_statut_display }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="action-wrap">
+                <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail">
+                  <i class="fas fa-eye"></i> Voir
+                </a>
+                {% if demande.statut in 'EN_ATTENTE_DG,REFUSEE_DG,REFUSEE_DO,REFUSEE_PRESIDENT,A_REPRENDRE,PARTIELLE' %}
+                <a href="{% url 'achatProcessApp:edit_demande' demande.id %}" class="btn-act btn-act-edit">
+                  <i class="fas fa-pen"></i> Modifier
+                </a>
+                {% endif %}
+                {% if demande.statut == 'EN_ATTENTE_DG' %}
+                <form method="post" action="{% url 'achatProcessApp:delete_demande' demande.id %}" style="display:inline;" onsubmit="return confirm('Supprimer cette demande ?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-act btn-act-delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+      <h4>Aucune demande</h4>
+      <p>Vous n'avez pas encore de demandes d'achat.<br>Commencez par en créer une.</p>
+      <a href="{% url 'achatProcessApp:create_demande' %}" class="btn-new-demande mt-3">
+        <i class="fas fa-plus"></i> Créer une demande
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

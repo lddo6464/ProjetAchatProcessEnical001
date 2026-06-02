@@ -1,0 +1,2153 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard DO - Achat Process{% endblock %}
+
+{% block extra_css %}
+<style>
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  :root {
+    --teal: #0d6e78;
+    --teal-dark: #084b54;
+    --teal-deep: #004346;
+    --teal-light: #e8f5f7;
+    --teal-mid: #c5e4e8;
+    --text-dark: #0d2a35;
+    --text-mid: #2a4a5e;
+    --text-soft: #6b8190;
+  }
+
+  /* ===== PAGE HEADER ===== */
+  .dash-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .dash-header-icon {
+    width: 54px; height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(13,110,120,0.28);
+  }
+  .dash-header-icon i { color: #fff; font-size: 20px; }
+  .dash-header-text h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.45rem; font-weight: 800;
+    color: var(--text-dark); margin: 0 0 3px;
+  }
+  .dash-header-text p { font-size: 0.85rem; color: var(--text-soft); margin: 0; }
+  .dash-header-card {
+    background: #ffffff;
+    border: 1px solid rgba(13,110,120,0.15);
+    border-left: 4px solid #0d6e78;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+    flex: 1;
+    min-width: 280px;
+  }
+  .filiale-badge {
+    margin-left: auto;
+    background: var(--teal-light);
+    color: var(--teal-deep);
+    border: 1px solid var(--teal-mid);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* ===== STAT CARDS ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 22px 18px 18px;
+    border: 1px solid rgba(13,110,120,0.15);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    cursor: default;
+    min-width: 0;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 12px rgba(13,110,120,0.1);
+    border-color: rgba(13,110,120,0.2);
+  }
+  .stat-card.card-green { border-left: 4px solid #0d6e78; }
+  .stat-card.card-amber { border-left: 4px solid #0d6e78; }
+  .stat-card.card-red   { border-left: 4px solid #0d6e78; }
+  .stat-card.card-president { border-left: 4px solid #0d6e78; }
+  .stat-card.card-green .stat-value { color: #0f766e; }
+  .stat-card.card-amber .stat-value { color: #92400e; }
+  .stat-card.card-red .stat-value { color: #991b1b; }
+  .stat-card.card-president .stat-value { color: #059669; }
+  .stat-card.card-green .stat-trend .trend-pct { background: #ecfdf5; color: #0f766e; }
+  .stat-card.card-amber .stat-trend .trend-pct { background: #fef3c7; color: #92400e; }
+  .stat-card.card-red .stat-trend .trend-pct { background: #fee2e2; color: #991b1b; }
+  .stat-card.card-president .stat-trend .trend-pct { background: #e0e7ff; color: #1e3a8a; }
+
+  .stat-label {
+    font-size: 0.72rem; font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .stat-bottom {
+    display: flex; align-items: flex-end;
+    justify-content: space-between; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .stat-value {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2.2rem; font-weight: 800;
+    color: var(--text-dark); line-height: 1;
+  }
+  .stat-card.card-green .stat-value { color: #059669; }
+  .stat-card.card-amber .stat-value { color: #059669; }
+  .stat-card.card-red   .stat-value { color: #059669; }
+
+  .stat-trend {
+    display: flex; flex-direction: column;
+    align-items: flex-end; gap: 3px;
+    padding-bottom: 2px;
+    flex-shrink: 0;
+  }
+  .trend-pct {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 2px 7px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .trend-up  { background: #d1fae5; color: #059669; }
+  .trend-down{ background: #fee2e2; color: #dc2626; }
+  .trend-neu { background: var(--teal-light); color: var(--teal-dark); }
+  .trend-amb { background: #fef3c7; color: #92400e; }
+  .trend-sub { font-size: 0.7rem; color: var(--text-soft); }
+
+  .stat-icon-bg {
+    position: absolute; bottom: 12px; right: 14px;
+    font-size: 52px; opacity: 0.06;
+    color: var(--teal-deep);
+    pointer-events: none;
+  }
+  .stat-card.card-green .stat-icon-bg { color: #059669; }
+  .stat-card.card-amber .stat-icon-bg { color: #d97706; }
+  .stat-card.card-red   .stat-icon-bg { color: #dc2626; }
+
+  /* ===== TABLE SECTION ===== */
+  .table-section {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(13,110,120,0.08);
+    border: 1px solid rgba(13,110,120,0.08);
+    margin-bottom: 20px;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .table-section.section-attente { border-color: rgba(245,158,11,0.22); }
+  .table-section.section-attente .table-section-header {
+    background: #ffffff;
+    border-bottom-color: rgba(245,158,11,0.22);
+  }
+  .table-section.section-validee { border-color: rgba(16,185,129,0.22); }
+  .table-section.section-validee .table-section-header {
+    background: #ffffff;
+    border-bottom-color: rgba(16,185,129,0.22);
+  }
+  .table-section.section-refusee { border-color: rgba(239,68,68,0.22); }
+  .table-section.section-refusee .table-section-header {
+    background: #ffffff;
+    border-bottom-color: rgba(239,68,68,0.22);
+  }
+  .table-section.section-reprendre { border-color: rgba(59,130,246,0.22); }
+  .table-section.section-reprendre .table-section-header {
+    background: #ffffff;
+    border-bottom-color: rgba(59,130,246,0.22);
+  }
+  .table-section .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  .see-more-area {
+    padding: 12px 22px 18px;
+    display: flex;
+    justify-content: center;
+  }
+  .see-more-btn {
+    min-width: 140px;
+  }
+  .table-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(13,110,120,0.09);
+    flex-wrap: wrap; gap: 8px;
+  }
+  .table-section-header h3 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.98rem; font-weight: 700; color: var(--text-dark); margin: 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hdr-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .hdr-dot-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  .hdr-dot-red   { background: linear-gradient(135deg, #991b1b, #dc2626); }
+  .hdr-dot-blue  { background: linear-gradient(135deg, #1e3a8a, #1d4ed8); }
+
+  .table-count-badge {
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-size: 0.75rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px;
+    border: 1px solid var(--teal-mid);
+  }
+  .table-count-badge.badge-amber { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .table-count-badge.badge-red   { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+  .table-count-badge.badge-blue  { background: #eff6ff; color: #1e3a8a; border-color: #bfdbfe; }
+
+  .dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    table-layout: auto;
+  }
+  .dash-table thead {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .dash-table thead th {
+    color: var(--text-soft);
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.9px;
+    padding: 11px 12px; border: none;
+    white-space: nowrap;
+  }
+  .dash-table thead th:first-child { padding-left: 18px; }
+  .dash-table thead th:last-child  { padding-right: 18px; }
+  .dash-table tbody tr {
+    border-bottom: 1px solid #e5e7eb;
+    transition: background 0.15s;
+  }
+  .dash-table tbody tr:nth-child(odd) { background: #ffffff; }
+  .dash-table tbody tr:nth-child(even) { background: #ffffff; }
+  .dash-table tbody tr:last-child { border-bottom: none; }
+  .dash-table tbody tr:hover { background: #eef2f5; }
+  .dash-table tbody tr td {
+    padding: 11px 12px;
+    color: var(--text-mid);
+    vertical-align: middle;
+    border: none;
+    white-space: nowrap;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dash-table tbody tr td:first-child {
+    padding-left: 18px;
+    border-left: 3px solid transparent;
+  }
+  .dash-table tbody tr:hover td:first-child { border-left-color: var(--teal); }
+  .dash-table tbody tr td:last-child { padding-right: 18px; max-width: none; overflow: visible; }
+  /* Colonne nature/designation : peut s'étirer */.dash-table td.desig-wrap { white-space: normal; word-break: break-word; min-width: 120px; max-width: 200px; }
+
+  .ref-badge {
+    display: inline-block;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    border: 1px solid var(--teal-mid);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800; font-size: 0.75rem;
+    padding: 3px 9px; border-radius: 6px;
+  }
+  .desig-cell { font-weight: 600; color: var(--text-dark); }
+  .amount-cell { font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--text-dark); }
+
+  /* ===== STATUS BADGES ===== */
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+  }
+  .badge-normal      { background: var(--teal-light);  color: var(--teal-deep); border: 1px solid var(--teal-mid); }
+  .badge-urgent      { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-tres-urgent { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-validee     { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+  .badge-attente     { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+  .badge-refusee     { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-info        { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+  .badge-sec         { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .badge-pres        { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+
+  /* ===== ACTION BUTTONS ===== */
+  .action-wrap { display: flex; gap: 6px; align-items: center; }
+  .btn-act {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 7px;
+    font-size: 0.72rem; font-weight: 700;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    line-height: 1.4; white-space: nowrap;
+  }
+  .btn-act:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.10); text-decoration: none; }
+  .btn-act-detail { background: var(--teal-light); color: var(--teal-dark); border: 1px solid var(--teal-mid); }
+  .btn-act-detail:hover { background: var(--teal-mid); color: var(--teal-deep); }
+  .btn-act-val { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+  .btn-act-val:hover { background: #10b981; color: #fff; border-color: #10b981; }
+  .btn-act-ref { background: #fff0f0; color: #991b1b; border: 1px solid #fecaca; }
+  .btn-act-ref:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .btn-act-reprise { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+  .btn-act-reprise:hover { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+
+  /* ===== ART BADGE BTN ===== */
+  .art-badge-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--teal-light);
+    border: 1px solid var(--teal-mid);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 0.76rem; font-weight: 600;
+    color: var(--teal-dark); cursor: pointer;
+    transition: background 0.18s; white-space: nowrap;
+  }
+  .art-badge-btn:hover { background: var(--teal-mid); color: var(--teal-deep); }
+  .art-count {
+    background: var(--teal-deep); color: #fff;
+    border-radius: 50%; width: 20px; height: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* ===== MODAL HEADERS ===== */
+  .art-modal-header {
+    background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal-dark) 100%);
+    color: #fff; padding: 16px 22px;
+  }
+  .art-modal-header-danger {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+    color: #fff; padding: 16px 22px;
+  }
+  .art-modal-table thead th {
+    background: #f6fafb;
+    font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--text-soft); padding: 10px 14px;
+    border-bottom: 2px solid rgba(13,110,120,0.12);
+  }
+  .art-modal-table td {
+    padding: 11px 14px; vertical-align: middle;
+    font-size: 0.83rem; border-bottom: 1px solid #f1f5f9;
+  }
+  .art-modal-table tbody tr:last-child td { border-bottom: none; }
+  .art-modal-table tbody tr:hover { background: #f6fafb; }
+  .action-nowrap { white-space: nowrap; }
+
+  .btn-circle {
+    width: 33px; height: 33px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 0 2px; transition: 0.2s; border: none;
+  }
+  .bg-soft-primary { background: #e0e7ff; color: #4338ca; }
+  .bg-soft-success { background: #dcfce7; color: #15803d; }
+  .bg-soft-danger  { background: #fee2e2; color: #dc2626; }
+  .bg-soft-warning { background: #fef3c7; color: #b45309; }
+
+  /* ===== IA MODAL ===== */
+  .ia-modal-glass {
+    background: #ffffff; border-radius: 28px; border: none;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15); overflow: visible; position: relative;
+  }
+  .ia-modal-header {
+    background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal-dark) 100%);
+    color: #fff; border-radius: 28px 28px 0 0;
+    padding: 30px 25px; position: relative;
+    border-bottom: 4px solid rgba(255,255,255,0.1);
+  }
+  .ia-modal-header h5 {
+    margin: 0; font-weight: 700; font-size: 1.25rem; padding-left: 20px;
+  }
+  .ia-modal-icon {
+    position: absolute; left: 3px; top: 8px;
+    width: 45px; height: 45px;
+    background: #fff; color: var(--teal-dark);
+    border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    z-index: 10; border: 2px solid var(--teal-dark);
+  }
+  .ia-modal-body {
+    background: #f8fafc; color: #1e293b;
+    font-size: 1.05rem; line-height: 1.7;
+    padding: 40px 30px 30px;
+  }
+  .ia-modal-body b {
+    color: var(--teal-dark);
+    background: var(--teal-light);
+    padding: 3px 8px; border-radius: 6px; font-weight: 600;
+  }
+  .ia-modal-body .fw-bold {
+    color: #0f172a; display: inline-block; background: #fff;
+    border: 1px solid #e2e8f0; padding: 5px 12px;
+    border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin: 5px 0;
+  }
+  .ia-modal-spinner { color: var(--teal); width: 3rem; height: 3rem; border-width: 0.25em; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 56px 20px; }
+  .empty-state-icon {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+  }
+  .empty-state-icon i { font-size: 28px; color: var(--teal); }
+  .empty-state h4 { font-family: 'Poppins', sans-serif; font-weight: 800; color: var(--text-dark); margin-bottom: 6px; }
+  .empty-state p  { color: var(--text-soft); font-size: 0.88rem; }
+
+  /* ===== OVERRIDE LAYOUT POUR EVITER L'OVERFLOW ===== */
+
+  .main-content {
+    min-width: 0;
+    max-width: calc(100vw - 220px);
+    overflow-x: hidden;
+  }
+  .page-body {
+    padding: 20px 20px 48px !important;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* ===== BOUTONS DE SESSION ===== */
+  .session-buttons {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 24px;
+    margin-left: 20px;
+  }
+  .btn-session {
+    background: #ffffff;
+    border: 1px solid #ffffff;
+    color: #2a4a5e;
+    border-radius: 0;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    border-right: none;
+  }
+  .btn-session:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+  .btn-session:last-child {
+    border-radius: 0 8px 8px 0;
+    border-right: 1px solid #ffffff;
+  }
+  .btn-session:hover {
+    background: #f5f5f5;
+    color: #1f2937;
+  }
+  .btn-session.active {
+    background: #e9e9e9;
+    color: #1f2937;
+  }
+
+  /* ===== CARD LIST & DEMANDE CARDS ===== */
+  .card-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 20px;
+  }
+  .demande-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid rgba(13,110,120,0.15);
+    padding: 16px;
+    box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    min-height: 180px;
+  }
+  .demande-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 12px rgba(13,110,120,0.1);
+    border-color: rgba(13,110,120,0.2);
+  }
+  .demande-card.card-attente { border-left: 4px solid #0d6e78; }
+  .demande-card.card-validee { border-left: 4px solid #0d6e78; }
+  .demande-card.card-refusee { border-left: 4px solid #0d6e78; }
+  .demande-card.card-reprendre { border-left: 4px solid #0d6e78; }
+  .demande-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .demande-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .demande-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+  .demande-card-row:nth-child(odd) {
+    background: #ffffff;
+  }
+  .demande-card-row:nth-child(even) {
+    background: #ffffff;
+  }
+  .demande-card-row:last-child {
+    border-bottom: none;
+  }
+  .demande-card-row.full-width {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .demande-card-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+    min-width: 60px;
+  }
+  .demande-card-value .badge-pill {
+    margin-left: 0;
+    text-align: left;
+  }
+  .demande-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 6px;
+  }
+  .demande-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .demande-card-subtitle {
+    color: var(--text-soft);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  @media (max-width: 968px) {
+    .card-list { grid-template-columns: 1fr; }
+  }
+
+  /* ===== VIEW: table-only (cards removed) ===== */
+  .section-toolbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; margin-left:20px; gap:10px; flex-wrap:wrap; }
+  /* Hide card-related UI completely */
+  .view-toggle, .vbtn, .card-list, .demande-card, .see-more-area { display: none !important; }
+  /* Force table view visible */
+  .table-view { display: block !important; overflow-x: auto; }
+  .search-bar { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid rgba(13,110,120,0.2); border-radius:12px; padding:10px 16px; box-shadow:0 1px 8px rgba(13,110,120,0.06); }
+  .search-icon { color:var(--teal); font-size:0.9rem; flex-shrink:0; }
+  .search-input { flex:1; border:none; outline:none; font-size:0.875rem; color:var(--text-dark); background:transparent; min-width:0; }
+  .search-input::placeholder { color:var(--text-soft); }
+  .clear-search-btn { background:none; border:none; color:var(--text-soft); cursor:pointer; padding:2px 4px; border-radius:4px; font-size:0.8rem; flex-shrink:0; }
+  .clear-search-btn:hover { color:var(--text-dark); }
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+<div class="page-body">
+  <!-- ===== MESSAGES ===== -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert border-0 shadow-sm alert-{{ message.tags }} alert-dismissible fade show mb-3" role="alert">
+        <i class="fas fa-info-circle me-2"></i> {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- ===== EN-TÊTE ===== -->
+  <div class="dash-header">
+    <div class="dash-header-card">
+      <p style="color: var(--text-dark); font-size: 1rem; font-weight: 600; margin: 0;">Approuvez les demandes d'achat soumises par les DG</p>
+    </div>
+    {% comment %} <span class="filiale-badge">{{ user.get_filiale_display }}</span> {% endcomment %}
+  </div>
+
+  <!-- ===== CARTES STATS ===== -->
+  <div class="stats-row">
+
+    <div class="stat-card card-amber">
+      <span class="stat-label">À valider</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ a_valider }}</span>
+        <div class="stat-trend">
+          {% comment %} <span class="trend-pct trend-amb"><i class="fas fa-hourglass-half"></i> En attente</span> {% endcomment %}
+          {% comment %} <div class="trend-sub">action requise</div> {% endcomment %}
+        </div>
+      </div>
+
+    </div>
+
+    <div class="stat-card card-green">
+      <span class="stat-label">Validées</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ validees }}</span>
+        <div class="stat-trend">
+          {% comment %} <span class="trend-pct trend-up"><i class="fas fa-check"></i> Approuvées</span> {% endcomment %}
+          {% comment %} <div class="trend-sub">demandes traitées</div> {% endcomment %}
+        </div>
+      </div>
+    
+    </div>
+
+    <div class="stat-card card-red">
+      <span class="stat-label">REJETÉES</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ refusees }}</span>
+        <div class="stat-trend">
+          {% comment %} <span class="trend-pct trend-down"><i class="fas fa-times"></i> Rejetées</span> {% endcomment %}
+          {% comment %} <div class="trend-sub">demandes rejetées</div> {% endcomment %}
+        </div>
+      </div>
+
+    </div>
+
+    <div class="stat-card card-president">
+      <span class="stat-label">Attente DFCG</span>
+      <div class="stat-bottom">
+        <span class="stat-value">{{ en_attente_dfcg }}</span>
+        </div>
+      </div>
+     
+    </div>
+
+  </div>
+
+  <!-- ===== BARRE : SECTIONS + RECHERCHE + TOGGLE VUE ===== -->
+  <div class="section-toolbar">
+    <div class="session-buttons" style="margin:0;">
+      <button type="button" class="btn-session active" onclick="showSection('attente')">En Attente</button>
+      <button type="button" class="btn-session" onclick="showSection('validee')">Validées</button>
+      <button type="button" class="btn-session" onclick="showSection('refusee')">Refusées</button>
+      <button type="button" class="btn-session" onclick="showSection('reprendre')">À Reprendre</button>
+    </div>
+    <div class="search-bar" style="flex:1;margin:0 10px;">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="searchInput" placeholder="Rechercher par Nom, N°, Filiale, Nature..." class="search-input" autocomplete="off">
+      <button type="button" id="clearSearch" class="clear-search-btn" style="display:none;" title="Effacer"><i class="fas fa-times"></i></button>
+    </div>
+    <!-- view-toggle removed: table view only -->
+  </div>
+
+  <!-- ===== SECTION 1 : EN ATTENTE ===== -->
+  <div class="table-section section-attente" id="section-attente" style="display: block;">
+    <div class="table-section-header">
+      <h3>
+        <span class="hdr-dot hdr-dot-amber"></span>
+        Demandes en attente de validation
+      </h3>
+      <span class="table-count-badge badge-amber">{{ demandes_en_attente|length }} demande{{ demandes_en_attente|length|pluralize }}</span>
+    </div>
+
+    {% if demandes_en_attente %}
+    <div class="card-list">
+      {% for demande in demandes_en_attente %}
+      <div class="demande-card card-attente {% if forloop.counter > 3 %}d-none section-attente-row{% endif %}" data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+        <div class="demande-card-header">
+          <span >N°{{ demande.id }}</span>
+          {% comment %} {% if demande.urgence == 'TRES_URGENT' %}
+          <i class="fas fa-fire" style="color:#dc2626; font-size:14px;" title="Très Urgent"></i>
+          {% elif demande.urgence == 'URGENT' %}
+          <i class="fas fa-bolt" style="color:#d97706; font-size:14px;" title="Urgent"></i>
+          {% else %}
+          <i class="fas fa-dot-circle" style="color:#999; font-size:10px;" title="Normale"></i>
+          {% endif %} {% endcomment %}
+        </div>
+        <div class="demande-card-body">
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nom</span>
+            <span class="demande-card-value">{{ demande.user.prenom }} {{ demande.user.nom }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Filiale</span>
+            <span class="demande-card-value" style="font-size:0.82rem;color:var(--text-soft);">{{ demande.user.get_filiale_display }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nature</span>
+            <span class="demande-card-value" style="font-weight: 500; text-align: left; max-width: 45%;">{{ demande.designation|truncatechars:45 }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Articles</span>
+            <span class="demande-card-value">
+              {% with arts=demande.articles_en_attente_do %}
+              {% if arts %}
+              {% comment %} <button type="button" class="art-badge-btn" data-bs-toggle="modal" data-bs-target="#modal-art-p-{{ demande.id }}"> {% endcomment %}
+                <span >{{ arts|length }}</span> article{{ arts|length|pluralize }}
+              
+              {% comment %} <button type="button" class="art-badge-btn" data-bs-toggle="modal" data-bs-target="#modal-art-p-{{ demande.id }}">
+                <span class="art-count">{{ arts|length }}</span> article{{ arts|length|pluralize }}
+              </button> {% endcomment %}
+              {% else %}
+              <span style="font-size:0.82rem;color:var(--text-soft);">—</span>
+              {% endif %}
+              {% endwith %}
+            </span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Montant</span>
+            <span class="demande-card-value">{{ demande.montant|floatformat:0 }} FCFA</span>
+          </div>
+          {% comment %} <div class="demande-card-row">
+            <span class="demande-card-label">Urgence</span>
+            <span class="demande-card-value">
+              {% if demande.urgence == 'TRES_URGENT' %}
+              Très Urgent
+              {% elif demande.urgence == 'URGENT' %}
+              Urgent
+              {% else %}
+              Normale
+              {% endif %}
+            </span>
+          </div> {% endcomment %}
+        </div>
+        <div class="demande-card-footer">
+          <span class="demande-card-label">Action</span>
+          <div class="demande-card-actions">
+            <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir">
+              <i class="fas fa-eye"></i> Voir
+            </a>
+            <button type="button" class="btn-act btn-act-val"
+                    data-bs-toggle="modal" data-bs-target="#validateModal"
+                    data-demande-id="{{ demande.id }}"
+                    data-montant="{{ demande.montant }}"
+                    data-has-facture="{% if demande.facture %}1{% else %}0{% endif %}"
+                    title="Valider">
+              <i class="fas fa-check"></i> Valider
+            </button>
+            <button type="button" class="btn-act btn-act-ref" data-bs-toggle="modal" data-bs-target="#rejectModal" data-demande-id="{{ demande.id }}" title="Refuser">
+              <i class="fas fa-times"></i> Refuser
+            </button>
+          </div>
+        </div>
+        <div id="article-selection-data-{{ demande.id }}" style="display:none;">
+          {% with arts=demande.articles_en_attente_do %}
+          {% if arts %}
+          <div class="article-selection-template">
+            <div class="form-check mb-2">
+              <label class="form-check-label">
+                <input class="form-check-input article-select-all" type="checkbox" checked>
+                Tout sélectionner
+              </label>
+            </div>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:40px;"></th>
+                    <th>Article</th>
+                    <th class="text-center" style="width:60px">Qté</th>
+                    <th class="text-end" style="width:120px">Prix unit.</th>
+                    <th class="text-center" style="width:170px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for a in arts %}
+                  <tr>
+                    <td class="text-center">
+                      <input class="form-check-input article-checkbox" type="checkbox" name="article_ids" value="{{ a.id }}" checked>
+                    </td>
+                    <td class="fw-medium">{{ a.nom_article }}</td>
+                    <td class="text-center">{{ a.quantite }}</td>
+                    <td class="text-end text-muted">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-secondary art-action-trigger" type="button"
+                                data-target-modal="modalEditArticle"
+                                data-id="{{ a.id }}" data-nom="{{ a.nom_article }}"
+                                data-qte="{{ a.quantite }}" data-pu="{{ a.prix_unitaire }}"
+                                data-prix-do="{{ a.prix_do_actuel|default:'' }}"
+                                title="Modifier">
+                          <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary art-ia-trigger" type="button"
+                                data-art-id="{{ a.id }}" title="Analyse IA">
+                          <i class="fas fa-robot text-muted"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if demandes_en_attente|length > 3 %}
+    <div class="see-more-area">
+      <button type="button" class="btn btn-sm btn-outline-secondary see-more-btn" data-section="attente">Voir plus</button>
+    </div>
+    {% endif %}
+    <div class="table-view">
+      <table class="dash-table">
+        <thead><tr>
+          <th>N°</th><th>Nom</th><th>Filiale</th><th>Nature</th>
+          <th style="text-align:center;">Articles</th>
+          <th>Montant</th><th>Date</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for demande in demandes_en_attente %}
+          <tr data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+            <td><span>N°{{ demande.id }}</span></td>
+            <td class="desig-cell">{{ demande.user.prenom }} {{ demande.user.nom }}</td>
+            <td>{{ demande.user.get_filiale_display }}</td>
+            <td class="desig-wrap desig-cell" title="{{ demande.designation }}">{{ demande.designation|truncatechars:35 }}</td>
+            <td style="text-align:center;">{% with arts=demande.articles_en_attente_do %}{% if arts %}<span>{{ arts|length }} </span>{% else %}<span style="color:var(--text-soft);"></span>{% endif %}{% endwith %}</td>
+            <td class="amount-cell">{{ demande.montant|floatformat:0 }} <small style="color:var(--text-soft);">FCFA</small></td>
+            <td style="font-size:.8rem;color:var(--text-soft);">{{ demande.date_soumission|date:"d/m/Y" }}</td>
+            <td><div class="action-wrap">
+              <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir"><i class="fas fa-eye"></i></a>
+              <button type="button" class="btn-act btn-act-val" data-bs-toggle="modal" data-bs-target="#validateModal" data-demande-id="{{ demande.id }}" data-montant="{{ demande.montant }}" data-has-facture="{% if demande.facture %}1{% else %}0{% endif %}" title="Valider"><i class="fas fa-check"></i></button>
+              <button type="button" class="btn-act btn-act-ref" data-bs-toggle="modal" data-bs-target="#rejectModal" data-demande-id="{{ demande.id }}" title="Refuser"><i class="fas fa-times"></i></button>
+            </div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="fas fa-check-double"></i></div>
+      <h4>Tout est traité</h4>
+      <p>Aucune demande en attente de validation.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ===== SECTION 2 : VALIDÉES ===== -->
+  <div class="table-section section-validee" id="section-validee" style="display: none;">
+    <div class="table-section-header">
+      <h3>
+        <span class="hdr-dot" style="background:linear-gradient(135deg,#065f46,#059669);"></span>
+        Demandes validées
+      </h3>
+      <span class="table-count-badge" style="background:#d1fae5;color:#065f46;border-color:#a7f3d0;">{{ demandes_validees|length }} demande{{ demandes_validees|length|pluralize }}</span>
+    </div>
+
+    {% if demandes_validees %}
+    <div class="card-list">
+      {% for demande in demandes_validees %}
+      <div class="demande-card card-validee {% if forloop.counter > 3 %}d-none section-validee-row{% endif %}" data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+        <div class="demande-card-header">
+          <span >N°{{ demande.id }}</span>
+          {% comment %} {% if demande.urgence == 'TRES_URGENT' %}
+          <i class="fas fa-fire" style="color:#dc2626; font-size:14px;" title="Très Urgent"></i>
+          {% elif demande.urgence == 'URGENT' %}
+          <i class="fas fa-bolt" style="color:#d97706; font-size:14px;" title="Urgent"></i>
+          {% else %}
+          <i class="fas fa-dot-circle" style="color:#999; font-size:10px;" title="Normale"></i>
+          {% endif %} {% endcomment %}
+        </div>
+        {% comment %} <div class="demande-card-subtitle" style="margin-bottom: 8px;">
+          <div style="font-size:0.75rem; color:var(--text-dark); font-weight:600; margin-bottom:2px;">{{ demande.user.prenom }} {{ demande.user.nom }}</div>
+          <div style="font-size:0.68rem; color:var(--text-soft);">{{ demande.user.get_filiale_display }}</div>
+        </div> {% endcomment %}
+        <div class="demande-card-body">
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nom</span>
+            <span class="demande-card-value">{{ demande.user.prenom }} {{ demande.user.nom }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Filiale</span>
+            <span class="demande-card-value" style="font-size:0.82rem;color:var(--text-soft);">{{ demande.user.get_filiale_display }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nature</span>
+            <span class="demande-card-value" style="text-align: left; font-weight: 500; max-width: 45%;">{{ demande.designation|truncatechars:45 }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Articles</span>
+            <span class="demande-card-value">
+              {% with arts=demande.articles_validees_do %}
+              {% if arts %}
+              <span>{{ arts|length }} </span>
+              {% else %}
+              <span style="font-size:0.82rem;color:var(--text-soft);"></span>
+              {% endif %}
+              {% endwith %}
+            </span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Montant</span>
+            <span class="demande-card-value">{{ demande.montant|floatformat:0 }} FCFA</span>
+          </div>
+          {% comment %} <div class="demande-card-row">
+            <span class="demande-card-label">Urgence</span>
+            <span class="demande-card-value">
+              {% if demande.urgence == 'TRES_URGENT' %}
+              Très Urgent
+              {% elif demande.urgence == 'URGENT' %}
+              Urgent
+              {% else %}
+              Normale
+              {% endif %}
+            </span>
+          </div> {% endcomment %}
+          <div class="demande-card-row">
+            <span class="demande-card-label">Statut</span>
+            <span class="demande-card-value">
+              {% if demande.statut == 'EN_ATTENTE_DO' or demande.statut == 'PARTIELLE' %}
+              Traitement
+              {% elif 'REFUSE' in demande.statut %}
+              {{ demande.get_statut_display }}
+              {% elif demande.statut == 'BON_COMMANDE_GENERE' %}
+              BC généré
+              {% elif demande.statut == 'VALIDEE_DO' %}
+              Validée
+              {% elif demande.statut == 'EN_ATTENTE_DFCG' %}
+              Att. DFCG
+              {% elif demande.statut == 'VALIDEE_DFCG' %}
+              Validé DFCG
+              {% else %}
+              {{ demande.get_statut_display }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Date</span>
+            <span class="demande-card-value" style="font-size:0.82rem;color:var(--text-soft);">
+              {% if demande.date_validation_do %}{{ demande.date_validation_do|date:"d/m/Y" }}{% else %}{{ demande.date_soumission|date:"d/m/Y" }}{% endif %}
+            </span>
+          </div>
+        </div>
+        <div class="demande-card-footer">
+          <span class="demande-card-label">Action</span>
+          <div class="demande-card-actions">
+            <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir">
+              <i class="fas fa-eye"></i> Voir
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if demandes_validees|length > 3 %}
+    <div class="see-more-area">
+      <button type="button" class="btn btn-sm btn-outline-secondary see-more-btn" data-section="validee">Voir plus</button>
+    </div>
+    {% endif %}
+    <div class="table-view">
+      <table class="dash-table">
+        <thead><tr>
+          <th>N°</th><th>Nom</th><th>Filiale</th><th>Nature</th>
+          <th style="text-align:center;">Articles</th>
+          <th>Montant</th><th>Statut</th><th>Date</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for demande in demandes_validees %}
+          <tr data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+            <td><span >N°{{ demande.id }}</span></td>
+            <td class="desig-cell">{{ demande.user.prenom }} {{ demande.user.nom }}</td>
+            <td>{{ demande.user.get_filiale_display }}</td>
+            <td class="desig-wrap desig-cell" title="{{ demande.designation }}">{{ demande.designation|truncatechars:35 }}</td>
+            <td style="text-align:center;">{% with arts=demande.articles_validees_do %}{% if arts %}<span>{{ arts|length }} </span>{% else %}<span style="color:var(--text-soft);"></span>{% endif %}{% endwith %}</td>
+            <td class="amount-cell">{{ demande.montant|floatformat:0 }} <small style="color:var(--text-soft);">FCFA</small></td>
+            <td>{% if demande.statut == 'EN_ATTENTE_DFCG' %}Att. DFCG{% elif demande.statut == 'VALIDEE_DFCG' %}Validé DFCG{% elif demande.statut == 'BON_COMMANDE_GENERE' %}BC Généré{% else %}{{ demande.get_statut_display }}{% endif %}</td>
+            <td style="font-size:.8rem;color:var(--text-soft);">{% if demande.date_validation_do %}{{ demande.date_validation_do|date:"d/m/Y" }}{% else %}{{ demande.date_soumission|date:"d/m/Y" }}{% endif %}</td>
+            <td><a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir"><i class="fas fa-eye"></i></a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+      <h4>Aucune demande validée</h4>
+      
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ===== SECTION 3 : REFUSÉES ===== -->
+  <div class="table-section section-refusee" id="section-refusee" style="display: none;">
+    <div class="table-section-header">
+      <h3>
+        <span class="hdr-dot hdr-dot-red"></span>
+        Demandes refusées
+      </h3>
+      <span class="table-count-badge badge-red">{{ demandes_refusees|length }} demande{{ demandes_refusees|length|pluralize }}</span>
+    </div>
+
+    {% if demandes_refusees %}
+    <div class="card-list">
+      {% for demande in demandes_refusees %}
+      <div class="demande-card card-refusee {% if forloop.counter > 3 %}d-none section-refusee-row{% endif %}" data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+        <div class="demande-card-header">
+          <span >N°{{ demande.id }}</span>
+          <i class="fas fa-times" style="color:#dc2626; font-size:14px;" title="Refusée"></i>
+        </div>
+        <div class="demande-card-body">
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nom</span>
+            <span class="demande-card-value">{{ demande.user.prenom }} {{ demande.user.nom }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Filiale</span>
+            <span class="demande-card-value" style="font-size:0.82rem;color:var(--text-soft);">{{ demande.user.get_filiale_display }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nature</span>
+            <span class="demande-card-value" style="font-weight: 500; text-align: left; max-width: 45%;">{{ demande.designation|truncatechars:45 }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Articles</span>
+            <span class="demande-card-value">
+              {% with arts=demande.articles_refusees_do %}
+              {% if arts %}
+              <span>{{ arts|length }} </span>
+              {% else %}
+              <span style="font-size:0.82rem;color:var(--text-soft);">—</span>
+              {% endif %}
+              {% endwith %}
+            </span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Montant</span>
+            <span class="demande-card-value" style="color:#dc2626;">{{ demande.montant|floatformat:0 }} FCFA</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Statut</span>
+            <span class="demande-card-value">
+              {% if 'REFUSE' in demande.statut %}
+              {{ demande.get_statut_display }}
+              {% else %}
+              {{ demande.get_statut_display }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Date</span>
+            <span class="demande-card-value" style="font-size:0.82rem;color:var(--text-soft);">
+              {% if demande.date_refus_do %}{{ demande.date_refus_do|date:"d/m/Y" }}{% else %}{{ demande.date_soumission|date:"d/m/Y" }}{% endif %}
+            </span>
+          </div>
+        </div>
+        <div class="demande-card-footer">
+          <span class="demande-card-label">Action</span>
+          <div class="demande-card-actions">
+            <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir">
+              <i class="fas fa-eye"></i> Voir
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if demandes_refusees|length > 3 %}
+    <div class="see-more-area">
+      <button type="button" class="btn btn-sm btn-outline-secondary see-more-btn" data-section="refusee">Voir plus</button>
+    </div>
+    {% endif %}
+    <div class="table-view">
+      <table class="dash-table">
+        <thead><tr>
+          <th>N°</th><th>Nom</th><th>Filiale</th><th>Nature</th>
+          <th style="text-align:center;">Articles</th>
+          <th>Montant</th><th>Statut</th><th>Date</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for demande in demandes_refusees %}
+          <tr data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+            <td><span >N°{{ demande.id }}</span></td>
+            <td class="desig-cell">{{ demande.user.prenom }} {{ demande.user.nom }}</td>
+            <td>{{ demande.user.get_filiale_display }}</td>
+            <td class="desig-wrap desig-cell" title="{{ demande.designation }}">{{ demande.designation|truncatechars:35 }}</td>
+            <td style="text-align:center;">{% with arts=demande.articles_refusees_do %}{% if arts %}<span>{{ arts|length }} </span>{% else %}<span style="color:var(--text-soft);"></span>{% endif %}{% endwith %}</td>
+            <td class="amount-cell" style="color:#dc2626;">{{ demande.montant|floatformat:0 }} <small style="color:var(--text-soft);">FCFA</small></td>
+            <td>{% if 'REFUSE' in demande.statut %}{{ demande.get_statut_display }}{% else %}{{ demande.get_statut_display }}{% endif %}</td>
+            <td style="font-size:.8rem;color:var(--text-soft);">{% if demande.date_refus_do %}{{ demande.date_refus_do|date:"d/m/Y" }}{% else %}{{ demande.date_soumission|date:"d/m/Y" }}{% endif %}</td>
+            <td><a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir"><i class="fas fa-eye"></i></a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="fas fa-shield-alt"></i></div>
+      <h4>Aucune demande refusée</h4>
+      
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ===== SECTION 4 : À REPRENDRE ===== -->
+  <div class="table-section section-reprendre" id="section-reprendre" style="display: none;">
+    <div class="table-section-header">
+      <h3>
+        <span class="hdr-dot hdr-dot-blue"></span>
+        Demandes à reprendre
+      </h3>
+      <span class="table-count-badge badge-blue">{{ demandes_a_reprendre_do|length }} demande{{ demandes_a_reprendre_do|length|pluralize }}</span>
+    </div>
+
+    {% if demandes_a_reprendre_do %}
+    <div class="card-list">
+      {% for demande in demandes_a_reprendre_do %}
+      <div class="demande-card card-reprendre {% if forloop.counter > 3 %}d-none section-reprendre-row{% endif %}" data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+        <div class="demande-card-header">
+          <span >N°{{ demande.id }}</span>
+          <i class="fas fa-redo-alt" style="color:#1e3a8a; font-size:14px;" title="À reprendre"></i>
+        </div>
+        <div class="demande-card-body">
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nom</span>
+            <span class="demande-card-value">{{ demande.user.prenom }} {{ demande.user.nom }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Filiale</span>
+            <span class="demande-card-value" style="font-size:0.82rem;color:var(--text-soft);">{{ demande.user.get_filiale_display }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Nature</span>
+            <span class="demande-card-value" style="font-weight: 500; text-align: left; max-width: 45%;">{{ demande.designation|truncatechars:45 }}</span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Articles</span>
+            <span class="demande-card-value">
+              {% with arts=demande.articles_reprise_do %}
+              {% if arts %}
+              <span>{{ arts|length }} </span>
+              {% else %}
+              <span style="font-size:0.82rem;color:var(--text-soft);">—</span>
+              {% endif %}
+              {% endwith %}
+            </span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Montant</span>
+            <span class="demande-card-value">{{ demande.montant|floatformat:0 }} FCFA</span>
+          </div>
+          {% comment %} <div class="demande-card-row">
+            <span class="demande-card-label">Urgence</span>
+            <span class="demande-card-value"> {% endcomment %}
+              {% comment %} {% if demande.urgence == 'TRES_URGENT' %}
+              Très Urgent
+              {% elif demande.urgence == 'URGENT' %}
+              Urgent
+              {% else %}
+              Normale
+              {% endif %}
+            </span>
+          </div> {% endcomment %}
+          <div class="demande-card-row">
+            <span class="demande-card-label">Statut</span>
+            <span class="demande-card-value">
+              {% if demande.statut == 'REFUSEE_DFCG' %}
+              Refusé DFCG
+              {% elif demande.statut == 'REFUSEE_PRESIDENT' %}
+              Refusé Prés.
+              {% elif demande.statut == 'A_REPRENDRE' %}
+              {{ demande.get_statut_display }}
+              {% elif demande.statut == 'PARTIELLE' %}
+              Partielle
+              {% else %}
+              {{ demande.get_statut_display }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="demande-card-row">
+            <span class="demande-card-label">Date</span>
+            <span class="demande-card-value" style="font-size:0.82rem;color:var(--text-soft);">{{ demande.date_soumission|date:"d/m/Y" }}</span>
+          </div>
+        </div>
+        <div class="demande-card-footer">
+          <span class="demande-card-label">Action</span>
+          <div class="demande-card-actions">
+            <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir">
+              <i class="fas fa-eye"></i> Voir
+            </a>
+            <a href="{% url 'achatProcessApp:edit_demande' demande.id %}" class="btn-act btn-act-reprise" title="Reprendre">
+              <i class="fas fa-redo-alt"></i> Reprendre
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if demandes_a_reprendre_do|length > 3 %}
+    <div class="see-more-area">
+      <button type="button" class="btn btn-sm btn-outline-secondary see-more-btn" data-section="reprendre">Voir plus</button>
+    </div>
+    {% endif %}
+    <div class="table-view">
+      <table class="dash-table">
+        <thead><tr>
+          <th>N°</th><th>Nom</th><th>Filiale</th><th>Nature</th>
+          <th style="text-align:center;">Articles</th>
+          <th>Montant</th><th>Statut</th><th>Date</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for demande in demandes_a_reprendre_do %}
+          <tr data-search="{{ demande.id }} {{ demande.user.prenom }} {{ demande.user.nom }} {{ demande.user.get_filiale_display }} {{ demande.designation }}">
+            <td><span >N°{{ demande.id }}</span></td>
+            <td class="desig-cell">{{ demande.user.prenom }} {{ demande.user.nom }}</td>
+            <td>{{ demande.user.get_filiale_display }}</td>
+            <td class="desig-wrap desig-cell" title="{{ demande.designation }}">{{ demande.designation|truncatechars:35 }}</td>
+            <td style="text-align:center;">{% with arts=demande.articles_reprise_do %}{% if arts %}<span>{{ arts|length }}</span>{% else %}<span style="color:var(--text-soft);"></span>{% endif %}{% endwith %}</td>
+            <td class="amount-cell">{{ demande.montant|floatformat:0 }} <small style="color:var(--text-soft);">FCFA</small></td>
+            <td>{% if demande.statut == 'REFUSEE_DFCG' %}Refusé DFCG{% elif demande.statut == 'A_REPRENDRE' %}{{ demande.get_statut_display }}{% elif demande.statut == 'REFUSEE_PRESIDENT' %}Refusé Prés.{% else %}{{ demande.get_statut_display }}{% endif %}</td>
+            <td style="font-size:.8rem;color:var(--text-soft);">{{ demande.date_soumission|date:"d/m/Y" }}</td>
+            <td><div class="action-wrap">
+              <a href="{% url 'achatProcessApp:demande_detail' demande.id %}" class="btn-act btn-act-detail" title="Voir"><i class="fas fa-eye"></i></a>
+              <a href="{% url 'achatProcessApp:edit_demande' demande.id %}" class="btn-act btn-act-reprise" title="Reprendre"><i class="fas fa-redo-alt"></i></a>
+            </div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div>
+      <h4>Aucune demande à reprendre</h4>
+     
+    </div>
+    {% endif %}
+  </div>
+
+</div><!-- fin page-body -->
+
+<!-- ========== MODALS ARTICLES — EN ATTENTE ========== -->
+{% for demande in demandes_en_attente %}
+<div class="modal fade" id="modal-art-p-{{ demande.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+      <div class="art-modal-header d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="mb-0 fw-bold text-white"><i class="fas fa-boxes me-2"></i>Articles — Demande N°{{ demande.id }}</h6>
+          <small class="text-white opacity-75">{{ demande.designation|truncatechars:55 }}</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% with arts=demande.articles_en_attente_do %}
+        {% if arts %}
+        <table class="table art-modal-table mb-0">
+          <thead><tr>
+            <th>Article</th>
+            <th class="text-center" style="width:60px">Qté</th>
+            <th class="text-end" style="width:130px">Prix unit.</th>
+            <th class="text-center" style="width:140px">Actions</th>
+          </tr></thead>
+          <tbody>
+            {% for a in arts %}
+            <tr>
+              <td class="fw-medium">{{ a.nom_article }}</td>
+              <td class="text-center">{{ a.quantite }}</td>
+              <td class="text-end text-muted">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td>
+              <td class="text-center">
+                {% if a.statut_article == 'EN_ATTENTE_DO' %}
+                <div class="d-flex justify-content-center gap-1">
+                  <button class="btn-circle bg-light text-dark border-0 art-action-trigger" type="button"
+                          data-target-modal="modalEditArticle"
+                          data-id="{{ a.id }}" data-nom="{{ a.nom_article }}"
+                          data-qte="{{ a.quantite }}" data-pu="{{ a.prix_unitaire }}"
+                          data-prix-do="{{ a.prix_do_actuel|default:'' }}"
+                          title="Modifier"><i class="fas fa-pen"></i></button>
+                      <button class="btn-circle bg-light text-muted border-0 art-ia-trigger" type="button"
+                        data-art-id="{{ a.id }}" title="Analyse IA"><i class="fas fa-robot text-muted"></i></button>
+                  <button class="btn-circle bg-soft-success text-success border-0 art-action-trigger" type="button"
+                          data-target-modal="modalApproveArticle"
+                          data-id="{{ a.id }}"
+                          data-has-facture="{% if demande.facture %}1{% else %}0{% endif %}"
+                          data-montant="{{ demande.montant }}"
+                          title="Valider"><i class="fas fa-check"></i></button>
+                  <button class="btn-circle bg-soft-danger text-danger border-0 art-action-trigger" type="button"
+                          data-target-modal="modalRejectArticle"
+                          data-id="{{ a.id }}" title="Refuser"><i class="fas fa-times"></i></button>
+                </div>
+                {% else %}
+                <span class="badge-pill badge-sec">{{ a.get_statut_article_display }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center text-muted py-4">Aucun article associé.</div>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- ========== MODALS ARTICLES — VALIDÉES ========== -->
+{% for demande in demandes_validees %}
+<div class="modal fade" id="modal-art-h-{{ demande.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+      <div class="art-modal-header d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="mb-0 fw-bold text-white"><i class="fas fa-history me-2"></i>Articles — Demande N°{{ demande.id }}</h6>
+          <small class="text-white opacity-75">{{ demande.designation|truncatechars:55 }}</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% with arts=demande.articles_validees_do %}
+        {% if arts %}
+        <table class="table art-modal-table mb-0">
+          <thead><tr>
+            <th>Article</th>
+            <th class="text-center" style="width:60px">Qté</th>
+            <th class="text-end" style="width:130px">Prix unit.</th>
+            <th class="text-center" style="width:130px">Statut</th>
+            <th>Commentaire</th>
+          </tr></thead>
+          <tbody>
+            {% for a in arts %}
+            <tr>
+              <td class="fw-medium">{{ a.nom_article }}</td>
+              <td class="text-center">{{ a.quantite }}</td>
+              <td class="text-end text-muted">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td>
+              <td class="text-center">
+                {% if a.statut_article == 'EN_ATTENTE_DO' %}<span class="badge-pill badge-sec">Att. DO</span>
+                {% elif a.statut_article == 'EN_ATTENTE_DFCG' %}<span class="badge-pill badge-attente">Att. DFCG</span>
+                {% elif a.statut_article == 'VALIDEE_DFCG' %}<span class="badge-pill badge-validee">Validé DFCG</span>
+                {% elif a.statut_article == 'REFUSEE_DFCG' %}<span class="badge-pill badge-refusee">Refusé DFCG</span>
+                {% elif a.statut_article == 'EN_ATTENTE_PRESIDENT' %}<span class="badge-pill badge-pres">Att. Prés.</span>
+                {% elif a.statut_article == 'VALIDEE_PRESIDENT' %}<span class="badge-pill badge-validee">Validé Prés.</span>
+                {% elif a.statut_article == 'REFUSEE_DO' %}<span class="badge-pill badge-refusee">Refusé DO</span>
+                {% elif a.statut_article == 'REFUSEE_PRESIDENT' %}<span class="badge-pill badge-refusee">Refusé Prés.</span>
+                {% else %}<span class="badge-pill badge-sec">{{ a.get_statut_article_display }}</span>{% endif %}
+              </td>
+              <td class="small text-muted">{{ a.motif|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center text-muted py-4">Aucun article lié à cette demande.</div>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- ========== MODALS ARTICLES — A REPRENDRE ========== -->
+{% for demande in demandes_validees %}
+{% if demande.statut == 'REFUSEE_DFCG' or demande.statut == 'REFUSEE_PRESIDENT' or demande.statut == 'A_REPRENDRE' or demande.statut == 'PARTIELLE' %}
+<div class="modal fade" id="modal-art-rep-{{ demande.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+      <div class="art-modal-header d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="mb-0 fw-bold text-white"><i class="fas fa-redo-alt me-2"></i>Articles à reprendre — Demande N°{{ demande.id }}</h6>
+          <small class="text-white opacity-75">{{ demande.designation|truncatechars:55 }}</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% with arts=demande.articles_reprise_do %}
+        {% if arts %}
+        <table class="table art-modal-table mb-0">
+          <thead><tr>
+            <th>Article</th>
+            <th class="text-center" style="width:60px">Qté</th>
+            <th class="text-end" style="width:130px">Prix unit.</th>
+            <th class="text-center" style="width:130px">Statut</th>
+            <th>Commentaire</th>
+            <th class="text-center" style="width:100px">Action</th>
+          </tr></thead>
+          <tbody>
+            {% for a in arts %}
+            <tr>
+              <td class="fw-medium">{{ a.nom_article }}</td>
+              <td class="text-center">{{ a.quantite }}</td>
+              <td class="text-end text-muted">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td>
+              <td class="text-center">
+                {% if a.statut_article == 'REFUSEE_DFCG' %}<span class="badge-pill badge-refusee" style="font-size:0.68rem;"><i class="fas fa-xmark" style="font-size:8px;"></i> Refusé DFCG</span>
+                {% elif a.statut_article == 'REFUSEE_PRESIDENT' %}<span class="badge-pill badge-refusee" style="font-size:0.68rem;"><i class="fas fa-xmark" style="font-size:8px;"></i> Refusé Prés.</span>
+                {% elif a.statut_article == 'A_REPRENDRE' %}<span class="badge-pill badge-pres" style="font-size:0.68rem;"><i class="fas fa-redo-alt" style="font-size:8px;"></i> {{ a.get_statut_article_display }}</span>
+                {% else %}<span class="badge-pill badge-sec" style="font-size:0.68rem;">{{ a.get_statut_article_display }}</span>{% endif %}
+              </td>
+              <td class="small text-muted">{{ a.motif|default:"-" }}</td>
+              <td class="text-center">
+                <a href="{% url 'achatProcessApp:edit_demande' demande.id %}" class="btn-act btn-act-reprise" title="Reprendre">
+                  <i class="fas fa-redo-alt"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center text-muted py-4">Aucun article à reprendre.</div>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<!-- ========== MODALS ARTICLES — REFUSÉES ========== -->
+{% for demande in demandes_refusees %}
+<div class="modal fade" id="modal-art-r-{{ demande.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+      <div class="art-modal-header-danger d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="mb-0 fw-bold text-white"><i class="fas fa-ban me-2"></i>Articles — Demande N°{{ demande.id }}</h6>
+          <small class="text-white opacity-75">{{ demande.designation|truncatechars:55 }}</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% with arts=demande.articles_refusees_do %}
+        {% if arts %}
+        <table class="table art-modal-table mb-0">
+          <thead><tr>
+            <th>Article</th>
+            <th class="text-center" style="width:60px">Qté</th>
+            <th class="text-end" style="width:130px">Prix unit.</th>
+            <th class="text-center" style="width:130px">Statut</th>
+            <th>Commentaire</th>
+            {% comment %} <th class="text-center" style="width:100px">Action</th> {% endcomment %}
+          </tr></thead>
+          <tbody>
+            {% for a in arts %}
+            <tr {% if a.statut_article == 'REFUSEE_DO' %}class="table-danger"{% endif %}>
+              <td class="fw-medium">{{ a.nom_article }}</td>
+              <td class="text-center">{{ a.quantite }}</td>
+              <td class="text-end text-muted">{{ a.prix_do_actuel|default:a.prix_unitaire|floatformat:0 }} FCFA</td>
+              <td class="text-center">
+                {% if a.statut_article == 'REFUSEE_DO' %}<span class="badge-pill badge-refusee" style="font-size:0.68rem;"><i class="fas fa-xmark" style="font-size:8px;"></i> Refusé DO</span>
+                {% elif a.statut_article == 'REFUSEE_DG' %}<span class="badge-pill badge-refusee" style="font-size:0.68rem;"><i class="fas fa-xmark" style="font-size:8px;"></i> Refusé DG</span>
+                {% elif a.statut_article == 'EN_ATTENTE_DO' %}<span class="badge-pill badge-sec" style="font-size:0.68rem;">Att. DO</span>
+                {% else %}<span class="badge-pill badge-sec" style="font-size:0.68rem;">{{ a.get_statut_article_display }}</span>{% endif %}
+              </td>
+              <td class="small text-muted">{{ a.motif|default:"-" }}</td>
+              <td class="text-center">
+                {% if a.statut_article == 'REFUSEE_PRESIDENT' or a.statut_article == 'A_REPRENDRE' %}
+                <a href="{% url 'achatProcessApp:edit_demande' demande.id %}" class="btn-act btn-act-reprise" title="Reprendre">
+                  <i class="fas fa-redo-alt"></i>
+                </a>
+                {% comment %} {% elif a.statut_article == 'REFUSEE_DO' %}
+                <small class="text-muted">DG</small> {% endcomment %}
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center text-muted py-4">Aucun article associé.</div>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- ========== MODAL VALIDER DEMANDE ========== -->
+<div class="modal fade" id="validateModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="" enctype="multipart/form-data" id="validateForm">
+        {% csrf_token %}
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title"><i class="fas fa-check-circle me-2"></i>Valider la demande</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="demande_id" id="validateDemandeId">
+
+          <!-- Facture deja jointe -->
+          <div id="vld-facture-ok" style="display:none;" class="alert alert-success py-2 mb-3">
+            <i class="fas fa-paperclip me-1"></i> Facture deja jointe  aucun fichier supplementaire requis.
+          </div>
+
+          <!-- Section fichiers (facture absente) -->
+          <div id="vld-fichiers" style="display:none;">
+            <div class="alert alert-warning py-2 mb-3" style="font-size:0.82rem;">
+              <i class="fas fa-paperclip me-1"></i> Joindre la facture pour valider.
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Facture <span class="text-danger">*</span></label>
+              <input type="file" class="form-control" name="facture" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+            <!-- Fichiers supplementaires montant >= 10M -->
+            <div id="vld-10m" style="display:none;">
+              <div class="alert alert-info py-2 mb-2" style="font-size:0.82rem;">
+                <i class="fas fa-info-circle me-1"></i> Montant >= 10M : offres, fiche et closes obligatoires.
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Offre 1 <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="offre_1" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Offre 2 <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="offre_2" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Offre 3 <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="offre_3" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Fiche de notation <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="fiche_notation" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Closes fournisseurs <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="closes_fournisseurs" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+            </div>
+          </div>
+
+          <div id="validateArticleSelectionContainer" class="mb-3"></div>
+
+          <div class="mb-0">
+            <label class="form-label">Commentaire <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="commentaire_do" rows="3" required placeholder="Ajoutez un commentaire obligatoire..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL REFUSER DEMANDE ========== -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="rejectForm" method="POST" action="{% url 'achatProcessApp:reject_do' 0 %}">
+        {% csrf_token %}
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">Refuser Demande</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="demande_id" id="rejectDemandeId">
+          <div id="rejectArticleSelectionContainer" class="mb-3"></div>
+          <div class="mb-3">
+            <label class="form-label">Motif du Refus *</label>
+            <textarea class="form-control" name="commentaire" rows="4" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-danger"><i class="fas fa-times"></i> Refuser</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL VALIDER ARTICLE ========== -->
+<div class="modal fade" id="modalApproveArticle" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title"><i class="fas fa-check-circle me-2"></i>Valider l'article</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Facture deja jointe -->
+          <div id="apv-facture-ok" style="display:none;" class="alert alert-success py-2 mb-3">
+            <i class="fas fa-paperclip me-1"></i> Facture deja jointe — validation possible.
+          </div>
+          <!-- Facture manquante -->
+          <div id="apv-fichiers" style="display:none;">
+            <div class="alert alert-warning py-2 mb-2" style="font-size:0.82rem;">
+              <i class="fas fa-paperclip me-1"></i> Joindre la facture avant de valider cet article.
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-semibold">Facture <span class="text-danger">*</span></label>
+              <input type="file" class="form-control" name="facture" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+            <!-- Fichiers supplementaires montant >= 10M -->
+            <div id="apv-10m" style="display:none;">
+              <div class="alert alert-info py-2 mb-2" style="font-size:0.82rem;">
+                <i class="fas fa-info-circle me-1"></i> Montant >= 10M : offres, fiche et closes obligatoires.
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Offre 1 <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="offre_1" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Offre 2 <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="offre_2" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Offre 3 <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="offre_3" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Fiche de notation <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="fiche_notation" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Closes fournisseurs <span class="text-danger">*</span></label>
+                <input type="file" class="form-control" name="closes_fournisseurs" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png">
+              </div>
+            </div>
+          </div>
+          <div class="mb-0">
+            <label class="form-label">Commentaire <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="commentaire" rows="3" required placeholder="Ajoutez un commentaire obligatoire..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL REFUSER ARTICLE ========== -->
+<div class="modal fade" id="modalRejectArticle" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" action="">
+        {% csrf_token %}
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title"><i class="fas fa-times-circle me-2"></i>Refuser l'article</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Motif du Refus <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="commentaire" rows="4" required placeholder="Veuillez préciser le motif du refus..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-danger"><i class="fas fa-times"></i> Refuser</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL MODIFIER ARTICLE ========== -->
+<div class="modal fade" id="modalEditArticle" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" action="">
+        {% csrf_token %}
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Modifier l'article</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nom article</label>
+            <input type="text" class="form-control" id="edit_nom_article" name="nom_article" readonly style="background:#f8fafc;color:#6b8190;">
+            <div class="form-text">Le nom ne peut pas être modifié.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Quantité <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="edit_quantite" name="quantite" min="1" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" style="color:#d97706;"><i class="fas fa-lock me-1"></i>Prix DG original (FCFA)</label>
+            <div id="edit_prix_dg_display" class="form-control" style="background:#fffbeb;color:#92400e;font-weight:700;border-color:#fde68a;"></div>
+            <div class="form-text">Ce prix DG est conservé et ne sera pas écrasé.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prix DO (FCFA)</label>
+            <input type="number" class="form-control" id="edit_prix_do_actuel" name="prix_do_actuel" min="0" step="0.01" placeholder="Laisser vide pour utiliser le prix DG">
+            <div class="form-text text-muted">Si renseigné, ce prix sera utilisé pour le total.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL IA ========== -->
+<div class="modal fade" id="modalIA" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content ia-modal-glass">
+      <div class="modal-header ia-modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-robot fa-lg me-2 ia-modal-icon text-muted"></i>
+          Analyse IA des Tendances de Prix
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body ia-modal-body" id="ia-result-content">
+        <div class="text-center py-4">
+          <i class="fas fa-spinner fa-spin fa-2x ia-modal-spinner"></i>
+          <div class="mt-3">Chargement...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showSection(section) {
+    // Hide all sections
+    const sections = ['attente', 'validee', 'refusee', 'reprendre'];
+    sections.forEach(s => {
+      const el = document.getElementById('section-' + s);
+      if (el) el.style.display = 'none';
+    });
+    // Show selected section
+    const selected = document.getElementById('section-' + section);
+    if (selected) selected.style.display = 'block';
+    // Update button active state
+    const buttons = document.querySelectorAll('.btn-session');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  document.getElementById('validateModal')?.addEventListener('show.bs.modal', function (e) {
+    const btn        = e.relatedTarget;
+    const id         = btn.getAttribute('data-demande-id');
+    const montant    = parseFloat(btn.getAttribute('data-montant') || 0);
+    const hasFacture = btn.getAttribute('data-has-facture') === '1';
+
+    document.getElementById('validateForm').action = `/demande/${id}/valider-do/`;
+    document.getElementById('validateDemandeId').value = id;
+
+    const elOk   = document.getElementById('vld-facture-ok');
+    const elFich = document.getElementById('vld-fichiers');
+    const el10m  = document.getElementById('vld-10m');
+
+    if (hasFacture) {
+      elOk.style.display   = 'block';
+      elFich.style.display = 'none';
+    } else {
+      elOk.style.display   = 'none';
+      elFich.style.display = 'block';
+      el10m.style.display  = (montant >= 10000000) ? 'block' : 'none';
+    }
+
+    const source = document.getElementById(`article-selection-data-${id}`);
+    const target = document.getElementById('validateArticleSelectionContainer');
+    if (target) {
+      if (source && source.innerHTML.trim()) {
+        target.innerHTML = source.innerHTML;
+      } else {
+        target.innerHTML = '<div class="text-muted">Aucun article en attente de validation DO. La validation portera sur la demande entière.</div>';
+      }
+    }
+  });
+
+  document.getElementById('rejectModal')?.addEventListener('show.bs.modal', function (e) {
+    const id = e.relatedTarget.getAttribute('data-demande-id');
+    this.querySelector('form').action = `/demande/${id}/refuser-do/`;
+    document.getElementById('rejectDemandeId').value = id;
+
+    const source = document.getElementById(`article-selection-data-${id}`);
+    const target = document.getElementById('rejectArticleSelectionContainer');
+    if (target) {
+      if (source && source.innerHTML.trim()) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = source.innerHTML;
+        // remove per-article buttons
+        tmp.querySelectorAll('.btn-group, .btn, .art-action-trigger, .art-ia-trigger').forEach(n => n.remove());
+        // remove header cell that refers to Actions/Action
+        const ths = tmp.querySelectorAll('th');
+        let removedIndex = -1;
+        ths.forEach((th, idx) => {
+          if (/action/i.test(th.textContent.trim())) {
+            removedIndex = idx;
+            th.remove();
+          }
+        });
+        if (removedIndex >= 0) {
+          tmp.querySelectorAll('tbody tr').forEach(tr => {
+            const cells = Array.from(tr.children);
+            if (cells[removedIndex]) cells[removedIndex].remove();
+          });
+        }
+        target.innerHTML = tmp.innerHTML;
+      } else {
+        target.innerHTML = '<div class="text-muted">Aucun article en attente de validation DO. Le refus portera sur la demande entière.</div>';
+      }
+    }
+  });
+
+  // Delegated handler: select/deselect all articles and keep select-all state in sync
+  document.addEventListener('change', function(e) {
+    const el = e.target;
+    if (!el || !el.classList) return;
+    // Toggle all article checkboxes when the select-all checkbox is changed
+    if (el.classList.contains('article-select-all')) {
+      const container = el.closest('.article-selection-template') || el.closest('#validateArticleSelectionContainer') || el.closest('#rejectArticleSelectionContainer');
+      if (!container) return;
+      const boxes = container.querySelectorAll('.article-checkbox');
+      boxes.forEach(cb => cb.checked = el.checked);
+    }
+    // Keep the select-all checkbox checked only if every item is checked
+    if (el.classList.contains('article-checkbox')) {
+      const container = el.closest('.article-selection-template') || el.closest('#validateArticleSelectionContainer') || el.closest('#rejectArticleSelectionContainer');
+      if (!container) return;
+      const all = Array.from(container.querySelectorAll('.article-checkbox'));
+      const selAll = container.querySelector('.article-select-all');
+      if (selAll) selAll.checked = all.length > 0 && all.every(c => c.checked);
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.art-action-trigger');
+    if (!btn) return;
+    const targetModalId = btn.dataset.targetModal;
+    const id = btn.dataset.id;
+    const nom = btn.dataset.nom || '';
+    const qte = btn.dataset.qte || '';
+    const pu = btn.dataset.pu || '';
+    const parentModal = btn.closest('.modal');
+    const bsParent = parentModal ? bootstrap.Modal.getOrCreateInstance(parentModal) : null;
+
+    const openTargetModal = function() {
+      const tgt = document.getElementById(targetModalId);
+      if (!tgt) return;
+      const form = tgt.querySelector('form');
+      if (form) {
+        if (targetModalId === 'modalEditArticle') {
+          form.action = `/article/${id}/modifier-do/`;
+          document.getElementById('edit_nom_article').value = nom;
+          document.getElementById('edit_quantite').value = qte;
+          const dgDisp = document.getElementById('edit_prix_dg_display');
+          if (dgDisp) dgDisp.textContent = pu ? Number(pu).toLocaleString('fr-FR') + ' FCFA' : '—';
+          const prixDoInp = document.getElementById('edit_prix_do_actuel');
+          if (prixDoInp) prixDoInp.value = btn.dataset.prixDo || '';
+        } else if (targetModalId === 'modalApproveArticle') {
+          form.action = `/article/${id}/valider-do/`;
+          const hasFacture = btn.getAttribute('data-has-facture') === '1';
+          const montant    = parseFloat(btn.getAttribute('data-montant') || 0);
+          const elOk   = document.getElementById('apv-facture-ok');
+          const elFich = document.getElementById('apv-fichiers');
+          const el10m  = document.getElementById('apv-10m');
+          if (hasFacture) {
+            if (elOk) elOk.style.display = 'block';
+            if (elFich) elFich.style.display = 'none';
+          } else {
+            if (elOk) elOk.style.display = 'none';
+            if (elFich) elFich.style.display = 'block';
+            if (el10m) el10m.style.display = (montant >= 10000000) ? 'block' : 'none';
+          }
+        } else if (targetModalId === 'modalRejectArticle') {
+          form.action = `/article/${id}/refuser-do/`;
+        }
+      }
+      bootstrap.Modal.getOrCreateInstance(tgt).show();
+    };
+
+    if (parentModal && bsParent) {
+      parentModal.addEventListener('hidden.bs.modal', function handler() {
+        parentModal.removeEventListener('hidden.bs.modal', handler);
+        openTargetModal();
+      }, { once: true });
+      bsParent.hide();
+    } else {
+      openTargetModal();
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.art-ia-trigger');
+    if (!btn) return;
+    const artId = btn.dataset.artId;
+    const parentModal = btn.closest('.modal');
+    const bsParent = parentModal ? bootstrap.Modal.getOrCreateInstance(parentModal) : null;
+    if (parentModal && bsParent) {
+      parentModal.addEventListener('hidden.bs.modal', function handler() {
+        parentModal.removeEventListener('hidden.bs.modal', handler);
+        analyseIA_article(artId);
+      }, { once: true });
+      bsParent.hide();
+    } else {
+      analyseIA_article(artId);
+    }
+  });
+
+  function analyseIA_global(demandeId) {
+    var modal = new bootstrap.Modal(document.getElementById('modalIA'));
+    document.getElementById('ia-result-content').innerHTML = "Analyse en cours...";
+    modal.show();
+    fetch(`/analyse-ia/${demandeId}/`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.erreur) {
+        document.getElementById('ia-result-content').innerHTML = "<span class='text-danger'>" + data.erreur + "</span>";
+      } else {
+        document.getElementById('ia-result-content').innerHTML = `
+          <div class="ia-modal-result">
+            <div class="mb-3"><b>Désignation :</b> <span>${data.designation || ''}</span></div>
+            <div class="mb-3"><b>Prix Unitaire Employé :</b> <span>${data.prix_unitaire || ''} FCFA</span></div>
+            <div class="mb-3"><b>Prix marché IA :</b> <span>${data.prix_marche_estime || ''} FCFA</span></div>
+            <div class="mb-3"><b>Écart en % :</b> <span>${data.ecart_pourcentage || ''}%</span></div>
+            <div class="mb-3"><b>Liens :</b> <span>${data.liens_sources?.map(link => `<a href="${link}" target="_blank">${link}</a><br>`).join('') || ''}</span></div>
+            <div class="mb-3"><b>Recommandation :</b> <span>${data.analyse || ''}</span></div>
+            <div class="mb-3"><b>Décision :</b> <span class="fw-bold">${data.decision || ''}</span></div>
+          </div>`;
+      }
+    })
+    .catch(() => {
+      document.getElementById('ia-result-content').innerHTML = "Erreur lors de l'appel IA.";
+    });
+  }
+
+  function analyseIA_article(articleId) {
+    var modal = new bootstrap.Modal(document.getElementById('modalIA'));
+    document.getElementById('ia-result-content').innerHTML = "Analyse en cours...";
+    modal.show();
+    fetch(`/analyse-ia-article/${articleId}/`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.erreur) {
+        document.getElementById('ia-result-content').innerHTML = "<span class='text-danger'>" + data.erreur + "</span>";
+      } else {
+        document.getElementById('ia-result-content').innerHTML = `
+          <div class="ia-modal-result">
+            <div class="mb-3"><b>Désignation :</b> <span>${data.designation || ''}</span></div>
+            <div class="mb-3"><b>Prix Unitaire Employé :</b> <span>${data.prix_unitaire || ''} FCFA</span></div>
+            <div class="mb-3"><b>Prix marché IA :</b> <span>${data.prix_marche_estime || ''} FCFA</span></div>
+            <div class="mb-3"><b>Écart en % :</b> <span>${data.ecart_pourcentage || ''}%</span></div>
+            <div class="mb-3"><b>Liens :</b> <span>${data.liens_sources?.map(link => `<a href="${link}" target="_blank">${link}</a><br>`).join('') || ''}</span></div>
+            <div class="mb-3"><b>Recommandation :</b> <span>${data.analyse || ''}</span></div>
+            <div class="mb-3"><b>Décision :</b> <span class="fw-bold">${data.decision || ''}</span></div>
+          </div>`;
+      }
+    })
+    .catch(() => {
+      document.getElementById('ia-result-content').innerHTML = "Erreur lors de l'appel IA.";
+    });
+  }
+
+  /* view toggle removed - table view only */
+
+  /* ===== RECHERCHE ===== */
+  (function() {
+    var input = document.getElementById('searchInput');
+    var clearBtn = document.getElementById('clearSearch');
+    if (!input) return;
+    function normalise(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function doSearch() {
+      var q = normalise(input.value.trim());
+      clearBtn.style.display = q ? 'block' : 'none';
+      /* card view removed */
+      document.querySelectorAll('.dash-table tbody tr').forEach(function(tr) {
+        var text = normalise(tr.getAttribute('data-search') || '');
+        tr.style.display = (!q || text.includes(q)) ? '' : 'none';
+      });
+    }
+    input.addEventListener('input', doSearch);
+    clearBtn.addEventListener('click', function() { input.value = ''; doSearch(); input.focus(); });
+  })();
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.see-more-btn');
+    if (!btn) return;
+    const section = btn.dataset.section;
+    const rows = document.querySelectorAll('.section-' + section + '-row');
+    const hidden = Array.from(rows).some(row => row.classList.contains('d-none'));
+    rows.forEach(row => row.classList.toggle('d-none', !hidden));
+    btn.textContent = hidden ? 'Voir moins' : 'Voir plus';
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    const validateForm = document.getElementById('validateForm');
+    const approveArticleForm = document.querySelector('#modalApproveArticle form');
+
+    function isVisible(el) {
+      return el && window.getComputedStyle(el).display !== 'none' && el.offsetParent !== null;
+    }
+
+    function showErrors(form, id, errors) {
+      let container = document.getElementById(id);
+      if (!container) {
+        container = document.createElement('div');
+        container.id = id;
+        container.className = 'alert alert-danger py-2 mb-3';
+        const modalBody = form.querySelector('.modal-body');
+        if (modalBody) {
+          modalBody.insertBefore(container, modalBody.firstChild);
+        }
+      }
+      container.innerHTML = errors.map(msg => `<div>${msg}</div>`).join('');
+    }
+
+    const rejectForm = document.getElementById('rejectForm');
+
+    if (validateForm) {
+      validateForm.addEventListener('submit', function (e) {
+        const errors = [];
+        const factureInput = validateForm.querySelector('input[name="facture"]');
+        const commentaire = validateForm.querySelector('textarea[name="commentaire_do"]');
+        const factSection = document.getElementById('vld-fichiers');
+        const tenMSection = document.getElementById('vld-10m');
+        const articleCheckboxes = validateForm.querySelectorAll('input[name="article_ids"]');
+        const anyArticleChecked = Array.from(articleCheckboxes).some(cb => cb.checked);
+
+        if (isVisible(factSection)) {
+          if (!factureInput || !factureInput.value) {
+            errors.push('Veuillez joindre la facture pour valider la demande.');
+          }
+        }
+
+        if (isVisible(tenMSection)) {
+          const requiredFiles = [
+            { name: 'offre_1', label: 'Offre 1' },
+            { name: 'offre_2', label: 'Offre 2' },
+            { name: 'offre_3', label: 'Offre 3' },
+            { name: 'fiche_notation', label: 'Fiche de notation' },
+            { name: 'closes_fournisseurs', label: 'Closes fournisseurs' }
+          ];
+          requiredFiles.forEach(field => {
+            const input = validateForm.querySelector(`input[name="${field.name}"]`);
+            if (!input || !input.value) {
+              errors.push(`${field.label} est requis pour les montants >= 10M.`);
+            }
+          });
+        }
+
+        if (articleCheckboxes.length && !anyArticleChecked) {
+          errors.push('Sélectionnez au moins un article à valider.');
+        }
+
+        if (!commentaire || !commentaire.value.trim()) {
+          errors.push('Le commentaire est obligatoire.');
+        }
+
+        if (errors.length > 0) {
+          e.preventDefault();
+          showErrors(validateForm, 'validate-errors', errors);
+        }
+      });
+    }
+
+    if (rejectForm) {
+      rejectForm.addEventListener('submit', function (e) {
+        const errors = [];
+        const commentaire = rejectForm.querySelector('textarea[name="commentaire"]');
+        const articleCheckboxes = rejectForm.querySelectorAll('input[name="article_ids"]');
+        const anyArticleChecked = Array.from(articleCheckboxes).some(cb => cb.checked);
+
+        if (articleCheckboxes.length && !anyArticleChecked) {
+          errors.push('Sélectionnez au moins un article à refuser.');
+        }
+
+        if (!commentaire || !commentaire.value.trim()) {
+          errors.push('Le commentaire est obligatoire.');
+        }
+
+        if (errors.length > 0) {
+          e.preventDefault();
+          showErrors(rejectForm, 'reject-errors', errors);
+        }
+      });
+    }
+
+    if (approveArticleForm) {
+      approveArticleForm.addEventListener('submit', function (e) {
+        const errors = [];
+        const factureInput = approveArticleForm.querySelector('input[name="facture"]');
+        const commentaire = approveArticleForm.querySelector('textarea[name="commentaire"]');
+        const factSection = document.getElementById('apv-fichiers');
+        const tenMSection = document.getElementById('apv-10m');
+
+        if (isVisible(factSection)) {
+          if (!factureInput || !factureInput.value) {
+            errors.push('Veuillez joindre la facture avant de valider cet article.');
+          }
+        }
+
+        if (isVisible(tenMSection)) {
+          const requiredFiles = [
+            { name: 'offre_1', label: 'Offre 1' },
+            { name: 'offre_2', label: 'Offre 2' },
+            { name: 'offre_3', label: 'Offre 3' },
+            { name: 'fiche_notation', label: 'Fiche de notation' },
+            { name: 'closes_fournisseurs', label: 'Closes fournisseurs' }
+          ];
+          requiredFiles.forEach(field => {
+            const input = approveArticleForm.querySelector(`input[name="${field.name}"]`);
+            if (!input || !input.value) {
+              errors.push(`${field.label} est requis pour les montants >= 10M.`);
+            }
+          });
+        }
+
+        if (!commentaire || !commentaire.value.trim()) {
+          errors.push('Le commentaire est obligatoire.');
+        }
+
+        if (errors.length > 0) {
+          e.preventDefault();
+          showErrors(approveArticleForm, 'approve-errors', errors);
+        }
+      });
+    }
+  });
+</script>
+
+{% endblock %}

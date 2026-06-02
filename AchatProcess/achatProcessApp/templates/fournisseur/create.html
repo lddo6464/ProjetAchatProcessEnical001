@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau Fournisseur | LD-HOLDINGS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --teal:       #0d6e78;
+        --teal-dark:  #084b54;
+        --teal-deep:  #004346;
+        --teal-light: #e8f5f7;
+        --teal-mid:   #c5e4e8;
+        --text-dark:  #0d2a35;
+        --text-mid:   #2a4a5e;
+        --text-soft:  #6b8190;
+        --bg-page:    #f4f6f8;
+        --bg-card:    #ffffff;
+        --border:     #e5e7eb;
+        --transition: all 0.18s ease;
+    }
+
+    .page-body {
+        background: var(--bg-page);
+        padding: 28px 28px 56px !important;
+        max-width: 900px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    /* ===== EN-TÊTE ===== */
+    .create-header-card {
+        background: #ffffff;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        border-radius: 12px;
+        padding: 20px 24px;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+    }
+    .create-header-card h1 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.3rem; font-weight: 700;
+        color: var(--text-dark); margin: 0 0 4px;
+    }
+    .create-header-card p {
+        font-size: 0.85rem; color: var(--text-soft); margin: 0;
+    }
+
+    /* ===== SECTION CARD ===== */
+    .form-section {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid rgba(13,110,120,0.15);
+        border-left: 4px solid #0d6e78;
+        box-shadow: 0 1px 8px rgba(13,110,120,0.06);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .form-section-header {
+        display: flex; align-items: center; gap: 10px;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--teal-light);
+    }
+    .form-section-header .sec-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--teal);
+        flex-shrink: 0;
+    }
+    .form-section-header h3 {
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.85rem; font-weight: 700;
+        color: var(--text-dark); margin: 0;
+    }
+
+    .form-section-body { padding: 20px 22px; }
+
+    /* ===== GRILLE CHAMPS ===== */
+    .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    .span2 { grid-column: span 2; }
+
+    .field-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .field-label {
+        font-size: 0.79rem; font-weight: 600;
+        color: var(--text-mid);
+        font-family: 'DM Sans', sans-serif;
+    }
+    .required {
+        color: #c0392b;
+    }
+
+    input[type="text"], input[type="email"], input[type="number"],
+    select, textarea {
+        width: 100%; padding: 9px 12px;
+        background: var(--bg-page);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: var(--text-dark);
+        font-family: 'DM Sans', sans-serif;
+        transition: var(--transition);
+        box-sizing: border-box; outline: none;
+    }
+    textarea {
+        resize: vertical;
+        min-height: 82px;
+    }
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230d6e78' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px; cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--teal);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(13,110,120,0.08);
+    }
+
+    .field-error {
+        font-size: 0.75rem;
+        color: #c0392b;
+        margin-top: 3px;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ===== BOUTONS ===== */
+    .form-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+        margin-bottom: 24px;
+    }
+    .btn-submit {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 11px 32px;
+        min-width: 240px;
+        background: var(--teal-deep);
+        color: #fff; border: none; border-radius: 9px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.88rem; font-weight: 700;
+        cursor: pointer; transition: var(--transition);
+        box-shadow: 0 2px 8px rgba(0,67,70,0.22);
+        justify-content: center;
+    }
+    .btn-submit:hover {
+        background: var(--teal-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(0,67,70,0.28);
+    }
+    .btn-cancel {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 9px 20px;
+        background: #fff;
+        color: var(--text-soft);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.86rem; font-weight: 500;
+        text-decoration: none; transition: var(--transition);
+    }
+    .btn-cancel:hover {
+        background: #f3f4f6;
+        color: var(--text-dark);
+        text-decoration: none;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 680px) {
+        .field-grid {
+            grid-template-columns: 1fr;
+        }
+        .span2 {
+            grid-column: span 1;
+        }
+        .page-body {
+            padding: 16px 14px 40px !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===== EN-TÊTE ===== -->
+<div class="create-header-card">
+    <h1>Nouveau fournisseur</h1>
+    <p>Renseignez les informations du fournisseur pour la génération des bons de commande.</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} rounded-3 border-0 shadow-sm mb-3">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger rounded-3 border-0 shadow-sm mb-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <!-- ===== SECTION 1 : Identité du fournisseur ===== -->
+    <div class="form-section">
+        <div class="form-section-header">
+            <span class="sec-dot"></span>
+            <h3>Identité du fournisseur</h3>
+        </div>
+        <div class="form-section-body">
+            <div class="field-grid">
+                <div class="field-wrap span2">
+                    <label class="field-label">Nom du fournisseur <span class="required">*</span></label>
+                    {{ form.nom_fournisseur }}
+                    {% if form.nom_fournisseur.errors %}<div class="field-error">{{ form.nom_fournisseur.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Contact <span class="required">*</span></label>
+                    {{ form.contact }}
+                    {% if form.contact.errors %}<div class="field-error">{{ form.contact.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Email <span class="required">*</span></label>
+                    {{ form.mail }}
+                    {% if form.mail.errors %}<div class="field-error">{{ form.mail.errors|join:", " }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECTION 2 : Informations complémentaires ===== -->
+    <div class="form-section">
+        <div class="form-section-header">
+            <span class="sec-dot"></span>
+            <h3>Informations complémentaires</h3>
+        </div>
+        <div class="form-section-body">
+            <div class="field-grid">
+                <div class="field-wrap span2">
+                    <label class="field-label">Adresse <span class="required">*</span></label>
+                    {{ form.adresse }}
+                    {% if form.adresse.errors %}<div class="field-error">{{ form.adresse.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="field-wrap">
+                    <label class="field-label">Statut</label>
+                    {{ form.statut }}
+                    {% if form.statut.errors %}<div class="field-error">{{ form.statut.errors|join:", " }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BOUTONS ===== -->
+    <div class="form-actions">
+        <button type="submit" class="btn-submit">
+            Enregistrer le fournisseur
+        </button>
+        <a href="{% url 'achatProcessApp:list_fournisseurs' %}" class="btn-cancel">
+            Retour à la liste
+        </a>
+    </div>
+
+</form>
+
+{% endblock %}

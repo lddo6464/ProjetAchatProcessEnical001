@@ -1,0 +1,549 @@
+{% extends "base.html" %}
+{% load static %}
+{% block shell_class %}no-sidebar{% endblock %}
+{% block title %}Connexion — Achat Process{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  .navbar, footer, .site-footer, .page-content > .container { display: none !important; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background: #ffffff !important;
+  }
+  html { background: #ffffff !important; }
+
+  /* ===== WRAPPER ===== */
+  .reg-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+  }
+  .reg-card {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  /* ===== PANNEAU GAUCHE ===== */
+  .reg-left {
+    width: 42%;
+    background: #084b54;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    gap: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .reg-left::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(13,110,120,0.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .reg-logo-wrap {
+    position: relative; z-index: 1;
+    width: 180px; height: 180px;
+    border-radius: 15%;
+    background: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.22);
+  }
+  .reg-logo-wrap img {
+    width: 140px; height: auto; display: block;
+    border-radius: 8px;
+  }
+  .reg-app-name {
+    position: relative; z-index: 1;
+    font-family: 'Poppins', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: #ffffff;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+  .reg-app-name span { color: #b8e0e8; }
+  .reg-tagline {
+    position: relative; z-index: 1;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(184,224,232,0.80);
+    text-align: center;
+    line-height: 1.9;
+  }
+
+  /* ===== PANNEAU DROIT ===== */
+  .reg-right {
+    flex: 1;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 44px;
+    border-left: 1px solid #b8e0e8;
+    overflow-y: auto;
+  }
+
+  /* ===== CARTE LOGIN  ===== */
+  .ls-box {
+    width: 100%; max-width: 440px;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 24px;
+    border: 1px solid rgba(13,110,120,0.08);
+    box-shadow: 0 20px 60px rgba(13,110,120,0.12), 0 8px 24px rgba(0,0,0,0.04);
+    padding: 48px 44px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ls-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #0d6e78 0%, #004346 50%, #0d6e78 100%);
+    border-radius: 24px 24px 0 0;
+  }
+  .ls-card-logo {
+    display: block; max-width: 120px; height: auto;
+    margin: 0 auto 24px;
+    border-radius: 16px;
+    transition: transform 0.3s ease;
+  }
+  .ls-card-logo:hover { transform: scale(1.05); }
+  .ls-box h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 28px; font-weight: 800; color: #0d2a35;
+    margin-bottom: 8px; letter-spacing: -0.5px;
+    text-align: center;
+    background: linear-gradient(135deg, #0d6e78 0%, #004346 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .ls-box .ls-sub {
+    font-size: 14px; color: #64748b; margin-bottom: 32px; line-height: 1.6;
+    text-align: center; font-weight: 400;
+  }
+  .ls-label {
+    display: block; font-size: 14px; font-weight: 600;
+    color: #1e293b; margin-bottom: 8px; letter-spacing: 0.3px;
+  }
+  .ls-input {
+    width: 100%; padding: 14px 16px;
+    border-radius: 12px; border: 2px solid #e2e8f0;
+    font-size: 15px; color: #0f172a; background: #ffffff;
+    outline: none; box-sizing: border-box; font-family: 'DM Sans', sans-serif;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .ls-input:focus {
+    border-color: #0d6e78;
+    box-shadow: 0 0 0 4px rgba(13,110,120,0.1), 0 4px 12px rgba(13,110,120,0.15);
+    transform: translateY(-1px);
+  }
+  .ls-input::placeholder { color: #94a3b8; font-weight: 400; }
+  .ls-group { margin-bottom: 20px; }
+  .ls-pw-wrap { position: relative; }
+  .ls-pw-wrap .ls-input { padding-right: 50px; }
+  .ls-pw-toggle {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: #94a3b8; font-size: 16px; transition: all 0.2s ease; padding: 4px;
+    border-radius: 6px;
+  }
+  .ls-pw-toggle:hover { color: #0d6e78; background: rgba(13,110,120,0.05); }
+  .ls-btn {
+    width: 100%; padding: 14px 16px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #0d6e78 0%, #004346 100%);
+    color: #fff; font-weight: 700; font-size: 16px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.5px; transition: all 0.3s ease; margin-top: 8px;
+    box-shadow: 0 4px 16px rgba(13,110,120,0.3);
+    position: relative; overflow: hidden;
+  }
+  .ls-btn::before {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  .ls-btn:hover::before { left: 100%; }
+  .ls-btn:hover {
+    background: linear-gradient(135deg, #004346 0%, #002c2f 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(13,110,120,0.4);
+  }
+  .ls-alert {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border: 1px solid #fca5a5; border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; color: #b91c1c; font-weight: 500;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 2px 8px rgba(185,28,28,0.1);
+  }
+  .ls-footer {
+    text-align: center; margin-top: 20px; font-size: 14px; color: #64748b;
+    padding-top: 20px; border-top: 1px solid rgba(13,110,120,0.08);
+  }
+  .ls-footer a {
+    color: #0d6e78; font-weight: 600; text-decoration: none;
+    transition: all 0.2s ease; position: relative;
+  }
+  .ls-footer a::after {
+    content: ''; position: absolute; bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, #0d6e78, #004346);
+    transition: width 0.3s ease;
+  }
+  .ls-footer a:hover::after { width: 100%; }
+  .ls-footer a:hover { color: #004346; }
+
+  .ls-box { animation: slideInUp 0.6s ease-out; }
+  @keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .reg-left { display: none; }
+    .reg-right { padding: 24px 20px; border-left: none; }
+    .ls-box { padding: 32px 24px 28px; border-radius: 20px; }
+    .ls-box h2 { font-size: 24px; }
+    .ls-card-logo { max-width: 100px; }
+  }
+
+  .site-footer { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reg-wrapper">
+  <div class="reg-card">
+
+    <!-- ===== PANNEAU GAUCHE ===== -->
+    <div class="reg-left">
+      <div class="reg-logo-wrap">
+        <img src="{% static 'img/Logo-LD-Holdings-White-background-1.png' %}" alt="LD Holdings">
+      </div>
+      <div class="reg-app-name">ACHAT PROCESS</div>
+      <div class="reg-tagline">Plateforme achats &amp; engagements<br>Groupe LD-HOLDINGS</div>
+    </div>
+
+    <!-- ===== PANNEAU DROIT ===== -->
+    <div class="reg-right">
+      <div class="ls-box">
+        {% comment %} <img src="{% static 'img/Logo-LD-Holdings-White-background-1.png' %}" alt="LD Holdings" class="ls-card-logo"> {% endcomment %}
+        <h2 style="font-size: 24px;">Connexion</h2>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="ls-alert"><i class="fa-solid fa-circle-exclamation"></i> {{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="ls-group">
+            <label class="ls-label" for="id_email">Email</label>
+            <input type="email" name="email" class="ls-input" id="id_email" placeholder="votre@email.com" required>
+          </div>
+          <div class="ls-group">
+            <label class="ls-label" for="id_mot_de_passe">Mot de passe</label>
+            <div class="ls-pw-wrap">
+              <input type="password" name="mot_de_passe" class="ls-input" id="id_mot_de_passe" placeholder="••••••••" required>
+              <button type="button" class="ls-pw-toggle" onclick="lsTogglePw()">
+                <i class="fa-solid fa-eye" id="ls-pw-icon"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="ls-btn">Se connecter</button>
+        </form>
+
+        <div class="ls-footer">
+          Pas encore de compte ? <a href="{% url 'achatProcessApp:register' %}">Créer un compte</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function lsTogglePw() {
+  const input = document.getElementById('id_mot_de_passe');
+  const icon  = document.getElementById('ls-pw-icon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
+</script>
+{% endblock %}
+
+{% comment %} 
+{% extends "base.html" %}
+{% load static %}
+{% block shell_class %}no-sidebar{% endblock %}
+{% block title %}Connexion — Achat Process{% endblock %}
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Cache navbar, footer, padding page */
+  .navbar, footer, .site-footer, .page-content > .container { display: none !important; }
+  body { margin: 0; padding: 0; background: #ffffff !important; font-family: 'DM Sans', sans-serif; }
+  html { background: #ffffff !important; }
+
+  /* ── Page centrée ── */
+  .ls-page {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: white;
+  }
+
+  /* ── Carte formulaire ── */
+  .ls-box {
+    width: 100%; max-width: 440px;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 24px;
+    border: 1px solid rgba(13,110,120,0.08);
+    box-shadow: 0 20px 60px rgba(13,110,120,0.12), 0 8px 24px rgba(0,0,0,0.04);
+    padding: 48px 44px 40px;
+    margin: 10px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .ls-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #0d6e78 0%, #004346 50%, #0d6e78 100%);
+    border-radius: 24px 24px 0 0;
+  }
+  .ls-card-logo {
+    display: block; max-width: 120px; height: auto;
+    margin: 0 auto 24px;
+    border-radius: 16px;
+    /*box-shadow: 0 8px 24px rgba(13,110,120,0.15); */
+    transition: transform 0.3s ease;
+  }
+  .ls-card-logo:hover {
+    transform: scale(1.05);
+  }
+  .ls-box h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 28px; font-weight: 800; color: #0d2a35;
+    margin-bottom: 8px; letter-spacing: -0.5px;
+    text-align: center;
+    background: linear-gradient(135deg, #0d6e78 0%, #004346 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .ls-box .ls-sub {
+    font-size: 14px; color: #64748b; margin-bottom: 32px; line-height: 1.6;
+    text-align: center;
+    font-weight: 400;
+  }
+  .ls-label {
+    display: block; font-size: 14px; font-weight: 600;
+    color: #1e293b; margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+  .ls-input {
+    width: 100%; padding: 14px 16px;
+    border-radius: 12px; border: 2px solid #e2e8f0;
+    font-size: 15px; color: #0f172a; background: #ffffff;
+    outline: none; box-sizing: border-box; font-family: 'DM Sans', sans-serif;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .ls-input:focus {
+    border-color: #0d6e78;
+    box-shadow: 0 0 0 4px rgba(13,110,120,0.1), 0 4px 12px rgba(13,110,120,0.15);
+    transform: translateY(-1px);
+  }
+  .ls-input::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+  }
+  .ls-group { margin-bottom: 20px; }
+  .ls-pw-wrap { position: relative; }
+  .ls-pw-wrap .ls-input { padding-right: 50px; }
+  .ls-pw-toggle {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: #94a3b8; font-size: 16px; transition: all 0.2s ease; padding: 4px;
+    border-radius: 6px;
+  }
+  .ls-pw-toggle:hover { color: #0d6e78; background: rgba(13,110,120,0.05); }
+  .ls-btn {
+    width: 100%; padding: 14px 16px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #0d6e78 0%, #004346 100%);
+    color: #fff; font-weight: 700; font-size: 16px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+    box-shadow: 0 4px 16px rgba(13,110,120,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .ls-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  .ls-btn:hover::before {
+    left: 100%;
+  }
+  .ls-btn:hover {
+    background: linear-gradient(135deg, #004346 0%, #002c2f 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(13,110,120,0.4);
+  }
+  .ls-alert {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border: 1px solid #fca5a5;
+    border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; color: #b91c1c; font-weight: 500;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 2px 8px rgba(185,28,28,0.1);
+  }
+  .ls-footer {
+    text-align: center; margin-top: 20px;
+    font-size: 14px; color: #64748b;
+    padding-top: 20px;
+    border-top: 1px solid rgba(13,110,120,0.08);
+  }
+  .ls-footer a {
+    color: #0d6e78;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .ls-footer a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #0d6e78, #004346);
+    transition: width 0.3s ease;
+  }
+  .ls-footer a:hover::after {
+    width: 100%;
+  }
+  .ls-footer a:hover {
+    color: #004346;
+  }
+
+  /* ── Animations ── */
+  .ls-box {
+    animation: slideInUp 0.6s ease-out;
+  }
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .ls-box {
+      padding: 32px 24px 28px;
+      margin: 10px;
+      border-radius: 20px;
+    }
+    .ls-box h2 {
+      font-size: 24px;
+    }
+    .ls-card-logo {
+      max-width: 100px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ls-page">
+  <div class="ls-box">
+    <img src="{% static 'img/Logo-LD-Holdings-White-background-1.png' %}" alt="LD Holdings" class="ls-card-logo">
+    <h2 style="font-size: 24px;">Connexion</h2>
+    
+      {% if messages %}
+        {% for message in messages %}
+          <div class="ls-alert"><i class="fa-solid fa-circle-exclamation"></i> {{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="ls-group">
+          <label class="ls-label" for="id_email">Email</label>
+          <input type="email" name="email" class="ls-input" id="id_email" placeholder="votre@email.com" required>
+        </div>
+        <div class="ls-group">
+          <label class="ls-label" for="id_mot_de_passe">Mot de passe</label>
+          <div class="ls-pw-wrap">
+            <input type="password" name="mot_de_passe" class="ls-input" id="id_mot_de_passe" placeholder="••••••••" required>
+            <button type="button" class="ls-pw-toggle" onclick="lsTogglePw()">
+              <i class="fa-solid fa-eye" id="ls-pw-icon"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="ls-btn">Se connecter</button>
+      </form>
+
+
+      <div class="ls-footer">
+        Pas encore de compte ? <a href="{% url 'achatProcessApp:register' %}">Créer un compte</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function lsTogglePw() {
+  const input = document.getElementById('id_mot_de_passe');
+  const icon  = document.getElementById('ls-pw-icon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
+</script>
+{% endblock %}  {% endcomment %}

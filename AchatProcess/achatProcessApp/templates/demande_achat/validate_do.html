@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Validation DO - Demande #{{ demande.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Validation DO - Demande N°{{ demande.id }}</h2>
+    <hr>
+    
+    <!-- Détails de la demande -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5>Détails de la demande</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Soumise par :</strong> {{ demande.user.prenom }} {{ demande.user.nom }}</p>
+                    <p><strong>Filiale :</strong> {{ demande.user.filiale }}</p>
+                    <p><strong>Date soumission :</strong> {{ demande.date_soumission|date:"d/m/Y H:i" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Type d'achat :</strong> {{ demande.get_type_achat_display }}</p>
+                    <p><strong>Urgence :</strong> {{ demande.get_urgence_display }}</p>
+                    <p><strong>Montant total :</strong> <span class="badge badge-info">{{ demande.montant|floatformat:2 }} FCFA</span></p>
+                </div>
+            </div>
+            <p><strong>Description :</strong></p>
+            <p>{{ demande.description }}</p>
+        </div>
+    </div>
+    
+    <!-- Articles -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5>Articles - Modification prix DO</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Article</th>
+                        <th>Quantité</th>
+                        <th>Prix DG (FCFA)</th>
+                        <th>Prix DO (FCFA)</th>
+                        <th>Montant (FCFA)</th>
+                        <th>Gain (FCFA)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in articles %}
+                    <tr>
+                        <td>{{ article.nom_article }}</td>
+                        <td>{{ article.quantite }}</td>
+                        <td>{{ article.prix_unitaire|floatformat:2 }}</td>
+                        <td>
+                            {% if article.prix_do_actuel %}
+                                {{ article.prix_do_actuel|floatformat:2 }}
+                            {% else %}
+                                <span class="text-muted">À définir</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ article.montant_total|floatformat:2 }}</td>
+                        <td>
+                            {% if article.montant_gain %}
+                                <span class="text-success">+{{ article.montant_gain|floatformat:2 }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <small class="text-muted">Note: Les prix DO peuvent être modifiés via l'interface d'édition des articles avant cette étape.</small>
+        </div>
+    </div>
+    
+    <!-- Upload Fichiers -->
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5>Upload des fichiers</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if demande.montant >= 10000000 %}
+                <div class="alert alert-warning">
+                    <strong>Montant >= 10M FCFA:</strong> Les 3 offres, fiche de notation et closes fournisseurs sont OBLIGATOIRES.
+                </div>
+                
+                <h6 class="mt-3">Offres/Devis (3 requises):</h6>
+                <div class="form-group">
+                    <label for="{{ form.offre_1.id_for_label }}">Première offre/devis:</label>
+                    {{ form.offre_1 }}
+                    {% if form.offre_1.errors %}
+                        <div class="alert alert-danger mt-2">{{ form.offre_1.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.offre_2.id_for_label }}">Deuxième offre/devis:</label>
+                    {{ form.offre_2 }}
+                    {% if form.offre_2.errors %}
+                        <div class="alert alert-danger mt-2">{{ form.offre_2.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.offre_3.id_for_label }}">Troisième offre/devis:</label>
+                    {{ form.offre_3 }}
+                    {% if form.offre_3.errors %}
+                        <div class="alert alert-danger mt-2">{{ form.offre_3.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <h6>Documents requis (Montant >= 10M):</h6>
+                <div class="form-group">
+                    <label for="{{ form.fiche_notation.id_for_label }}">Fiche de notation fournisseurs:</label>
+                    {{ form.fiche_notation }}
+                    {% if form.fiche_notation.errors %}
+                        <div class="alert alert-danger mt-2">{{ form.fiche_notation.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.closes_fournisseurs.id_for_label }}">Closes fournisseurs:</label>
+                    {{ form.closes_fournisseurs }}
+                    {% if form.closes_fournisseurs.errors %}
+                        <div class="alert alert-danger mt-2">{{ form.closes_fournisseurs.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                {% else %}
+                <div class="alert alert-info">
+                    <strong>Montant < 10M FCFA:</strong> Seule la facture est requise.
+                </div>
+                {% endif %}
+                
+                <h6 class="mt-3">Facture (OBLIGATOIRE):</h6>
+                <div class="form-group">
+                    <label for="{{ form.facture.id_for_label }}">Facture:</label>
+                    {{ form.facture }}
+                    {% if form.facture.errors %}
+                        <div class="alert alert-danger mt-2">{{ form.facture.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <h6 class="mt-3">Commentaire DO (obligatoire):</h6>
+                <div class="form-group">
+                    <label for="id_commentaire_do">Commentaire:</label>
+                    <textarea class="form-control" name="commentaire_do" id="id_commentaire_do" rows="3" required placeholder="Ajoutez un commentaire obligatoire..."></textarea>
+                </div>
+                
+                <div class="btn-group" role="group">
+                    <button type="submit" class="btn btn-success">Valider et envoyer à DFCG</button>
+                    <a href="{% url 'achatProcessApp:dashboard' %}" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Erreurs de validation -->
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mt-3">
+        <strong>Erreurs:</strong>
+        {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Messages Django -->
+    {% if messages %}
+    <div class="mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,813 @@
+{% extends "base.html" %}
+
+{% block title %}Demande N°{{ demande.id }} | Achat Process{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --teal: #0d6e78;
+    --teal-dark: #084b54;
+    --teal-deep: #004346;
+    --teal-light: #e8f5f7;
+    --teal-mid: #c5e4e8;
+    --text-dark: #0d2a35;
+    --text-mid: #2a4a5e;
+    --text-soft: #6b8190;
+  }
+
+  /* ===== HERO HEADER ===== */
+  .detail-hero {
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 20px;
+    flex-wrap: wrap;
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(13,110,120,0.10);
+    box-shadow: 0 2px 16px rgba(13,110,120,0.07);
+  }
+  .hero-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(13,110,120,0.25);
+  }
+  .hero-icon i { color: #fff; font-size: 20px; }
+  .hero-text { flex: 1; min-width: 0; }
+  .hero-text h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--text-dark); margin: 0 0 4px; line-height: 1;
+  }
+  .hero-text p { font-size: 0.82rem; color: var(--text-soft); margin: 0; }
+  .hero-right { display: flex; align-items: center; gap: 10px; }
+
+  /* Status pill (on light hero) */
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 16px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+    background: var(--teal-light);
+    border: 1px solid var(--teal-mid);
+    color: var(--teal-deep);
+  }
+  .hero-pill.pill-green { background: #d1fae5; border-color: #a7f3d0; color: #065f46; }
+  .hero-pill.pill-red   { background: #fee2e2; border-color: #fecaca; color: #991b1b; }
+  .hero-pill.pill-amber { background: #fef9c3; border-color: #fde047; color: #a16207; }
+
+  /* ===== GRID ===== */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.5fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+  .col-left { display: grid; grid-template-rows: auto; gap: 20px; }
+  .col-right { align-self: stretch; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ===== PANEL ===== */
+  .det-panel {
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid rgba(13,110,120,0.09);
+    box-shadow: 0 2px 20px rgba(13,110,120,0.06);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .det-panel:last-child { margin-bottom: 0; }
+
+  /* Panel accent top bar */
+  .det-panel-accent {
+    height: 4px;
+    background: linear-gradient(90deg, var(--teal-deep), var(--teal), var(--teal-mid));
+  }
+
+  /* ===== SECTION ===== */
+  .det-sec {
+    padding: 22px 26px;
+    border-bottom: 1px solid rgba(13,110,120,0.07);
+  }
+  .det-sec:last-child { border-bottom: none; }
+
+  .sec-title {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 20px;
+  }
+  .sec-title-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sec-title-icon i { font-size: 12px; color: var(--teal-dark); }
+  .sec-title-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--text-dark);
+  }
+  .sec-title-line { flex: 1; height: 1px; background: rgba(13,110,120,0.10); }
+
+  /* ===== FIELD GRID ===== */
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px 20px;
+  }
+  .field-item {
+    padding: 12px 14px;
+    background: #f8fbfc;
+    border-radius: 10px;
+    border: 1px solid rgba(13,110,120,0.07);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .field-item:hover {
+    background: var(--teal-light);
+    border-color: var(--teal-mid);
+  }
+  .field-label {
+    font-size: 0.65rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-soft); display: block; margin-bottom: 5px;
+  }
+  .field-value {
+    font-size: 0.88rem; font-weight: 600; color: var(--text-dark);
+  }
+
+  /* ===== AMOUNT BAND ===== */
+  .amount-band {
+    background: var(--teal-light);
+    border: 1px dashed var(--teal-mid);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .amount-band-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(13,110,120,0.25);
+  }
+  .amount-band-icon i { font-size: 18px; color: #fff; }
+  .amount-band-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-soft); }
+  .amount-band-val {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.6rem; font-weight: 800; color: var(--teal-deep); line-height: 1;
+  }
+
+  /* ===== ARTICLES TABLE ===== */
+  .art-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .art-table thead {
+    background: linear-gradient(90deg, rgba(13,110,120,0.06) 0%, transparent 100%);
+  }
+  .art-table thead th {
+    font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--text-soft); padding: 11px 14px;
+    border-bottom: 1px solid rgba(13,110,120,0.10);
+  }
+  .art-table tbody td {
+    padding: 13px 14px;
+    border-bottom: 1px solid rgba(13,110,120,0.055);
+    color: var(--text-mid); vertical-align: middle;
+  }
+  .art-table tbody tr:last-child td { border-bottom: none; }
+  .art-table tbody tr:hover td { background: #f8fbfc; }
+  .art-table td.num, .art-table th.num {
+    text-align: right; font-family: 'Poppins', sans-serif; font-weight: 600; white-space: nowrap;
+  }
+  .art-table tbody tr td:first-child { font-weight: 700; color: var(--text-dark); }
+  .art-total-row td {
+    background: var(--teal-light) !important;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800 !important; color: var(--teal-deep) !important;
+    border-top: 2px solid var(--teal-mid) !important;
+  }
+
+  /* ===== DESCRIPTION ===== */
+  .desc-box {
+    background: #f8fbfc;
+    border-left: 3px solid var(--teal-mid);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 16px;
+    font-size: 0.88rem; color: var(--text-mid);
+    line-height: 1.8; white-space: pre-line; margin: 0;
+  }
+
+  /* ===== BADGES ===== */
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+  }
+  .badge-normal      { background: var(--teal-light); color: var(--teal-deep); border: 1px solid var(--teal-mid); }
+  .badge-urgent      { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-tres-urgent { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+  /* ===== DEVIS ===== */
+  .devis-link {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 13px; border-radius: 8px;
+    background: var(--teal-light); color: var(--teal-dark);
+    border: 1px solid var(--teal-mid);
+    font-size: 0.8rem; font-weight: 700; text-decoration: none;
+  }
+  .devis-link:hover { background: var(--teal-mid); color: var(--teal-deep); text-decoration: none; }
+
+  /* ===== TIMELINE ===== */
+  .tl-wrap { position: relative; }
+  .tl-connector {
+    position: absolute; left: 15px; top: 32px; bottom: 0;
+    width: 2px; background: rgba(13,110,120,0.12);
+    z-index: 0;
+  }
+  .tl-item {
+    display: flex; gap: 16px;
+    padding: 16px 0; position: relative; z-index: 1;
+    border-bottom: 1px solid rgba(13,110,120,0.06);
+  }
+  .tl-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .tl-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #f1f5f9; border: 2px solid #e2e8f0;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+    box-shadow: 0 0 0 4px #fff;
+    z-index: 1;
+  }
+  .tl-dot i { font-size: 11px; color: #94a3b8; }
+  .tl-dot.tl-valid   { background: #d1fae5; border-color: #34d399; box-shadow: 0 0 0 4px #f0fdf9; }
+  .tl-dot.tl-valid i  { color: #059669; }
+  .tl-dot.tl-refused  { background: #fee2e2; border-color: #f87171; box-shadow: 0 0 0 4px #fff5f5; }
+  .tl-dot.tl-refused i{ color: #dc2626; }
+  .tl-dot.tl-current  { background: #fef9c3; border-color: #fbbf24; box-shadow: 0 0 0 4px #fffbeb; }
+  .tl-dot.tl-current i{ color: #d97706; }
+  .tl-body { flex: 1; }
+  .tl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tl-role { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--text-dark); }
+  .tl-meta { font-size: 0.73rem; color: var(--text-soft); margin-top: 3px; }
+  .tl-comment {
+    margin-top: 10px; padding: 9px 13px;
+    background: var(--teal-light);
+    border-left: 3px solid var(--teal-mid);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.79rem; color: var(--text-mid); font-style: italic;
+  }
+  .tl-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 0.68rem; font-weight: 700; white-space: nowrap;
+  }
+  .tl-badge-ok   { background: #d1fae5; color: #065f46; }
+  .tl-badge-ko   { background: #fee2e2; color: #991b1b; }
+  .tl-badge-wait { background: #fef9c3; color: #a16207; }
+
+  /* ===== TRACKING TABLE ===== */
+  .track-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .track-table thead th {
+    font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--text-soft); padding: 8px 10px;
+    background: linear-gradient(90deg, rgba(13,110,120,0.05) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(13,110,120,0.10);
+  }
+  .track-table tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(13,110,120,0.055);
+    color: var(--text-mid); vertical-align: middle;
+  }
+  .track-table tbody tr:last-child td { border-bottom: none; }
+  .track-table tbody tr:hover td { background: #f8fbfc; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 8px; border-radius: 20px;
+    font-size: 0.63rem; font-weight: 700;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .chip-ok   { background: #d1fae5; color: #065f46; }
+  .chip-wait { background: #fef9c3; color: #a16207; }
+  .chip-ko   { background: #fee2e2; color: #991b1b; }
+  .chip-na   { background: #f1f5f9; color: #64748b; }
+
+  /* ===== ACTIONS ===== */
+  .actions-sec {
+    display: flex; gap: 10px; align-items: center;
+    justify-content: flex-end; padding: 18px 26px; flex-wrap: wrap;
+    background: linear-gradient(90deg, transparent, rgba(13,110,120,0.03));
+  }
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 18px; border-radius: 10px;
+    border: 1px solid rgba(13,110,120,0.18);
+    background: #fff; color: var(--text-mid);
+    font-size: 0.84rem; font-weight: 600; text-decoration: none;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { background: var(--teal-light); border-color: var(--teal-mid); color: var(--teal-dark); text-decoration: none; }
+  .btn-edit {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 18px; border-radius: 10px;
+    background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+    font-size: 0.84rem; font-weight: 700; text-decoration: none;
+    transition: all 0.15s;
+  }
+  .btn-edit:hover { background: #fde68a; color: #78350f; text-decoration: none; }
+  .btn-print {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 18px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    color: #fff; border: none;
+    font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(13,110,120,0.28);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-print:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(13,110,120,0.38); }
+
+  /* ===== PIÈCES JOINTES ===== */
+  .doc-list { display: flex; flex-direction: column; gap: 10px; }
+  .doc-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 11px 14px; border-radius: 12px;
+    border: 1px solid rgba(13,110,120,0.12);
+    background: #f8fbfc;
+    transition: background 0.15s;
+  }
+  .doc-item:hover { background: var(--teal-light); }
+  .doc-icon {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .doc-icon-invoice { background: #fef3c7; color: #b45309; }
+  .doc-icon-offer   { background: #dbeafe; color: #1d4ed8; }
+  .doc-icon-nota    { background: #ede9fe; color: #6d28d9; }
+  .doc-icon-close   { background: #fce7f3; color: #be185d; }
+  .doc-info { flex: 1; min-width: 0; }
+  .doc-label { font-size: 0.73rem; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.4px; display: block; }
+  .doc-fname { font-size: 0.82rem; color: var(--text-dark); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 260px; }
+  .doc-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .doc-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 7px;
+    font-size: 0.77rem; font-weight: 700; text-decoration: none;
+    border: 1px solid; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .doc-btn-view { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal-mid); }
+  .doc-btn-view:hover { background: var(--teal-mid); color: var(--teal-deep); text-decoration: none; }
+  .doc-btn-dl { background: linear-gradient(135deg, var(--teal-deep), var(--teal)); color: #fff; border-color: transparent; box-shadow: 0 2px 8px rgba(13,110,120,0.2); }
+  .doc-btn-dl:hover { opacity: 0.88; text-decoration: none; color: #fff; }
+  .doc-empty { color: var(--text-soft); font-size: 0.84rem; font-style: italic; }
+
+  /* ===== BOTTOM FULL-WIDTH ROW ===== */
+  .two-col-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 0;
+    align-items: stretch;
+  }
+  .two-col-grid > .det-panel { height: 100%; margin-bottom: 0; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .col-right { position: static; }
+    .det-sec { padding: 18px 16px; }
+    .actions-sec { justify-content: flex-start; }
+    .detail-hero { padding: 20px 18px; }
+    .two-col-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+
+  <!-- ===== HERO HEADER ===== -->
+  <div class="detail-hero">
+  
+    <div class="hero-text">
+      <h1>Demande N° {{ demande.id }}</h1>
+      <p>{{ demande.user.prenom }} {{ demande.user.nom }} &nbsp;&nbsp; soumise le {{ demande.date_soumission|date:"d/m/Y" }}</p>
+    </div>
+    <div class="hero-right">
+      {% if 'VALIDEE' in demande.statut %}
+        <span class="hero-pill pill-green"><i class="fas fa-check"></i> {{ demande.get_statut_display }}</span>
+      {% elif 'REFUSEE' in demande.statut %}
+        <span class="hero-pill pill-red"><i class="fas fa-xmark"></i> {{ demande.get_statut_display }}</span>
+      {% elif 'ATTENTE' in demande.statut %}
+        <span class="hero-pill pill-amber"><i class="fas fa-clock"></i> {{ demande.get_statut_display }}</span>
+      {% else %}
+        <span class="hero-pill"><i class="fas fa-circle-dot"></i> {{ demande.get_statut_display }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+ 
+  <div class="detail-grid">
+
+    <!-- ===== COLONNE GAUCHE ===== -->
+    <div class="col-left">
+
+      <!-- Panel infos + articles + budget -->
+      <div class="det-panel">
+        <div class="det-panel-accent"></div>
+
+        <!-- Informations générales -->
+        <div class="det-sec">
+          <div class="sec-title">
+            <div class="sec-title-icon"><i class="fas fa-circle-info"></i></div>
+            <span class="sec-title-text">Informations générales</span>
+            <span class="sec-title-line"></span>
+          </div>
+          <div class="field-grid">
+            <div class="field-item">
+              <span class="field-label">Nature de la demande</span>
+              <span class="field-value">{{ demande.designation }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Type d'achat</span>
+              <span class="field-value">{{ demande.get_type_achat_display }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Origine de l'achat</span>
+              <span class="field-value">{{ demande.get_origine_achat_display }}</span>
+            </div><br>
+            <div class="field-item">
+              <span class="field-label">Type de dépense</span>
+              <span class="field-value">{{ demande.type_depense }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Date de besoin</span>
+              <span class="field-value">{{ demande.date_besoin|date:"d/m/Y" }}</span>
+            </div>
+            {% comment %} <div class="field-item">
+              <span class="field-label">Urgence</span>
+              {% if demande.urgence == 'NORMAL' %}
+                <span class="badge-pill badge-normal"><i class="fas fa-circle" style="font-size:5px;"></i> Normal</span>
+              {% elif demande.urgence == 'URGENT' %}
+                <span class="badge-pill badge-urgent"><i class="fas fa-bolt" style="font-size:9px;"></i> Urgent</span>
+              {% else %}
+                <span class="badge-pill badge-tres-urgent"><i class="fas fa-fire" style="font-size:9px;"></i> Très urgent</span>
+              {% endif %}
+            </div> {% endcomment %}
+            <div class="field-item">
+              <span class="field-label">Devis</span>
+              {% if demande.devis %}
+                <a href="{{ demande.devis.url }}" download class="devis-link"><i class="fas fa-download"></i> Télécharger</a>
+              {% else %}
+                <span class="field-value" style="color:var(--text-soft);">Non fourni</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Articles -->
+        <div class="det-sec">
+          <div class="sec-title">
+            <div class="sec-title-icon"><i class="fas fa-list-ul"></i></div>
+            <span class="sec-title-text">Articles commandés</span>
+            <span class="sec-title-line"></span>
+          </div>
+          <div style="border-radius:12px; border:1px solid rgba(13,110,120,0.10); overflow:hidden;">
+            <table class="art-table">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Description</th>
+                  <th class="num">Qté</th>
+                  <th class="num">P.U (FCFA)</th>
+                  <th class="num">Sous-total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for article in articles %}
+                <tr>
+                  <td>{{ article.nom_article }}</td>
+                  <td style="color:var(--text-soft); max-width:180px; word-break:break-word; font-size:0.82rem;">{{ article.description|default:"—" }}</td>
+                  <td class="num">{{ article.quantite }}</td>
+                  <td class="num">{{ article.prix_do_actuel|default:article.prix_unitaire|floatformat:0 }}</td>
+                  <td class="num">{{ article.montant_total|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align:center; color:var(--text-soft); padding:20px;">Aucun article enregistré.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Budget -->
+        <div class="det-sec" style="margin-top: 18px;">
+          <div class="sec-title">
+            <div class="sec-title-icon"><i class="fas fa-coins"></i></div>
+            <span class="sec-title-text">Budget total</span>
+            <span class="sec-title-line"></span>
+          </div>
+          <div class="amount-band">
+            <div class="amount-band-icon"><i class="fas fa-coins"></i></div>
+            <div>
+              <div class="amount-band-label">Montant total de la demande</div>
+              <div class="amount-band-val">{{ demande.montant|floatformat:0 }} FCFA</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <!-- /col-left -->
+
+    <!-- ===== COLONNE DROITE ===== -->
+    <div class="col-right">
+
+      <!-- Panel timeline + tracking -->
+      <div class="det-panel">
+        <div class="det-panel-accent"></div>
+
+        <!-- Timeline -->
+        <div class="det-sec">
+          <div class="sec-title">
+            <div class="sec-title-icon"><i class="fas fa-route"></i></div>
+            <span class="sec-title-text">Suivi des décisions</span>
+            <span class="sec-title-line"></span>
+          </div>
+          <div class="tl-wrap">
+            <div class="tl-connector"></div>
+
+            <!-- DO -->
+            <div class="tl-item">
+              <div class="tl-dot {% if demande.validee_par_do %}tl-valid{% elif 'REFUSEE_DO' in demande.statut %}tl-refused{% elif demande.statut == 'EN_ATTENTE_DO' %}tl-current{% endif %}">
+                {% if demande.validee_par_do %}<i class="fas fa-check"></i>
+                {% elif 'REFUSEE_DO' in demande.statut %}<i class="fas fa-xmark"></i>
+                {% elif demande.statut == 'EN_ATTENTE_DO' %}<i class="fas fa-clock"></i>
+                {% else %}<i class="fas fa-minus"></i>{% endif %}
+              </div>
+              <div class="tl-body">
+                <div class="tl-top">
+                  <span class="tl-role">Direction des Opérations</span>
+                  {% if demande.validee_par_do %}<span class="tl-badge tl-badge-ok"><i class="fas fa-check"></i> Validé</span>
+                  {% elif 'REFUSEE_DO' in demande.statut %}<span class="tl-badge tl-badge-ko"><i class="fas fa-xmark"></i> Refusé</span>
+                  {% elif demande.statut == 'EN_ATTENTE_DO' %}<span class="tl-badge tl-badge-wait"><i class="fas fa-clock"></i> En attente</span>
+                  {% endif %}
+                </div>
+                {% if demande.validee_par_do or 'REFUSEE_DO' in demande.statut %}
+                  <div class="tl-meta">{{ demande.validee_par_do.prenom }} &nbsp;·&nbsp; {{ demande.date_validation_do|date:"d/m/Y" }}</div>
+                  {% if demande.commentaire_do %}<div class="tl-comment">{{ demande.commentaire_do }}</div>{% endif %}
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- DFCG -->
+            <div class="tl-item">
+              <div class="tl-dot {% if demande.validee_par_dfcg %}tl-valid{% elif 'REFUSEE_DFCG' in demande.statut %}tl-refused{% elif demande.statut == 'EN_ATTENTE_DFCG' %}tl-current{% endif %}">
+                {% if demande.validee_par_dfcg %}<i class="fas fa-check"></i>
+                {% elif 'REFUSEE_DFCG' in demande.statut %}<i class="fas fa-xmark"></i>
+                {% elif demande.statut == 'EN_ATTENTE_DFCG' %}<i class="fas fa-clock"></i>
+                {% else %}<i class="fas fa-minus"></i>{% endif %}
+              </div>
+              <div class="tl-body">
+                <div class="tl-top">
+                  <span class="tl-role">Dir. Financière et Gestion</span>
+                  {% if demande.validee_par_dfcg %}<span class="tl-badge tl-badge-ok"><i class="fas fa-check"></i> Validé</span>
+                  {% elif 'REFUSEE_DFCG' in demande.statut %}<span class="tl-badge tl-badge-ko"><i class="fas fa-xmark"></i> Refusé</span>
+                  {% elif demande.statut == 'EN_ATTENTE_DFCG' %}<span class="tl-badge tl-badge-wait"><i class="fas fa-clock"></i> En attente</span>
+                  {% endif %}
+                </div>
+                {% if demande.validee_par_dfcg or 'REFUSEE_DFCG' in demande.statut %}
+                  <div class="tl-meta">{{ demande.validee_par_dfcg.prenom }} &nbsp;·&nbsp; {{ demande.date_validation_dfcg|date:"d/m/Y" }}</div>
+                  {% if demande.commentaire_dfcg %}<div class="tl-comment">{{ demande.commentaire_dfcg }}</div>{% endif %}
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Président -->
+            <div class="tl-item">
+              <div class="tl-dot {% if demande.validee_par_president %}tl-valid{% elif 'REFUSEE_PRESIDENT' in demande.statut %}tl-refused{% elif demande.statut == 'EN_ATTENTE_PRESIDENT' %}tl-current{% endif %}">
+                {% if demande.validee_par_president %}<i class="fas fa-check"></i>
+                {% elif 'REFUSEE_PRESIDENT' in demande.statut %}<i class="fas fa-xmark"></i>
+                {% elif demande.statut == 'EN_ATTENTE_PRESIDENT' %}<i class="fas fa-clock"></i>
+                {% else %}<i class="fas fa-minus"></i>{% endif %}
+              </div>
+              <div class="tl-body">
+                <div class="tl-top">
+                  <span class="tl-role">Présidence</span>
+                  {% if demande.validee_par_president %}<span class="tl-badge tl-badge-ok"><i class="fas fa-check"></i> Validé</span>
+                  {% elif 'REFUSEE_PRESIDENT' in demande.statut %}<span class="tl-badge tl-badge-ko"><i class="fas fa-xmark"></i> Refusé</span>
+                  {% elif demande.statut == 'EN_ATTENTE_PRESIDENT' %}<span class="tl-badge tl-badge-wait"><i class="fas fa-clock"></i> En attente</span>
+                  {% endif %}
+                </div>
+                {% if demande.validee_par_president or 'REFUSEE_PRESIDENT' in demande.statut %}
+                  <div class="tl-meta">{{ demande.validee_par_president.prenom }} &nbsp;·&nbsp; {{ demande.date_validation_president|date:"d/m/Y" }}</div>
+                  {% if demande.commentaire_president %}<div class="tl-comment">{{ demande.commentaire_president }}</div>{% endif %}
+                {% endif %}
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Suivi par article -->
+        <div class="det-sec">
+          <div class="sec-title">
+            <div class="sec-title-icon"><i class="fas fa-table-cells"></i></div>
+            <span class="sec-title-text">Suivi par article</span>
+            <span class="sec-title-line"></span>
+          </div>
+          <div style="border-radius:10px; border:1px solid rgba(13,110,120,0.10); overflow-x:auto;">
+            <table class="track-table" style="min-width:400px;">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>DO</th>
+                  <th>DFCG</th>
+                  <th>Présidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in articles %}
+                <tr>
+                  <td><strong>{{ a.nom_article }}</strong></td>
+                  <td>
+                    {% if a.statut_article == 'EN_ATTENTE_DO' %}<span class="chip chip-wait">Attente</span>
+                    {% elif a.statut_article == 'REFUSEE_DO' %}<span class="chip chip-ko">Refusé</span>
+                    {% elif a.statut_article == 'A_REPRENDRE' %}<span class="chip chip-wait" style="background:#dbeafe;color:#1d4ed8;">Reprise</span>
+                    {% else %}<span class="chip chip-ok">Validé</span>{% endif %}
+                  </td>
+                  <td>
+                    {% if a.statut_article == 'EN_ATTENTE_DO' or a.statut_article == 'REFUSEE_DO' or a.statut_article == 'A_REPRENDRE' %}<span class="chip chip-na">N/A</span>
+                    {% elif a.statut_article == 'EN_ATTENTE_DFCG' %}<span class="chip chip-wait">Attente</span>
+                    {% elif a.statut_article == 'REFUSEE_DFCG' %}<span class="chip chip-ko">Refusé</span>
+                    {% else %}<span class="chip chip-ok">Validé</span>{% endif %}
+                  </td>
+                  <td>
+                    {% if a.statut_article == 'EN_ATTENTE_PRESIDENT' %}<span class="chip chip-wait">Attente</span>
+                    {% elif a.statut_article == 'REFUSEE_PRESIDENT' %}<span class="chip chip-ko">Refusé</span>
+                    {% elif a.statut_article == 'VALIDEE_PRESIDENT' %}<span class="chip chip-ok">Validé</span>
+                    {% else %}<span class="chip chip-na">N/A</span>{% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align:center; color:var(--text-soft); padding:16px;">Aucun article.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Panel actions -->
+      <div class="det-panel">
+        <div class="det-panel-accent"></div>
+        <div class="actions-sec">
+          <a href="{% url 'achatProcessApp:dashboard' %}" class="btn-back">
+             Retour
+          </a>
+          {% if demande.statut == 'EN_ATTENTE_DO' %}
+          <a href="{% url 'achatProcessApp:edit_demande' demande.id %}" class="btn-edit">
+            Modifier
+          </a>
+          {% endif %}
+          {% comment %} <button onclick="window.print()" class="btn-print">
+            <i class="fas fa-print"></i> Imprimer
+          </button> {% endcomment %}
+        </div>
+      </div>
+
+    </div>
+   
+  </div>
+  
+
+  <!-- === Justification + Pièces jointes ===== -->
+  <div class="two-col-grid" style="margin-top:20px;">
+
+    <!-- Panel justification -->
+    <div class="det-panel">
+      <div class="det-panel-accent"></div>
+      <div class="det-sec">
+        <div class="sec-title">
+          <div class="sec-title-icon"><i class="fas fa-align-left"></i></div>
+          <span class="sec-title-text">Justification</span>
+          <span class="sec-title-line"></span>
+        </div>
+        <div class="field-label" style="margin-bottom:8px;">Description technique</div>
+        <p class="desc-box">{{ demande.description }}</p>
+        {% if demande.motif %}
+        <div class="field-label" style="margin-top:18px; margin-bottom:8px;">Motif du besoin</div>
+        <p class="desc-box">{{ demande.motif }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Panel pièces jointes DO -->
+    <div class="det-panel">
+      <div class="det-panel-accent"></div>
+      <div class="det-sec">
+        <div class="sec-title">
+          <div class="sec-title-icon"><i class="fas fa-paperclip"></i></div>
+          <span class="sec-title-text">Pièces jointes</span>
+          <span class="sec-title-line"></span>
+        </div>
+        <div class="doc-list">
+
+          {% if demande.facture %}
+          <div class="doc-item">
+            <div class="doc-icon doc-icon-invoice"><i class="fas fa-file-invoice"></i></div>
+            <div class="doc-info">
+              <span class="doc-label">Facture (DO)</span>
+              <span class="doc-fname">{{ demande.facture.name|cut:"factures/" }}</span>
+            </div>
+            <div class="doc-actions">
+              <a href="{{ demande.facture.url }}" target="_blank" class="doc-btn doc-btn-view"><i class="fas fa-eye"></i> Voir</a>
+              <a href="{{ demande.facture.url }}" download class="doc-btn doc-btn-dl"><i class="fas fa-download"></i> DL</a>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if demande.offre_1 %}
+          <div class="doc-item">
+            <div class="doc-icon doc-icon-offer"><i class="fas fa-file-alt"></i></div>
+            <div class="doc-info">
+              <span class="doc-label">Offre / Devis 1</span>
+              <span class="doc-fname">{{ demande.offre_1.name|cut:"offres/" }}</span>
+            </div>
+            <div class="doc-actions">
+              <a href="{{ demande.offre_1.url }}" target="_blank" class="doc-btn doc-btn-view"><i class="fas fa-eye"></i> Voir</a>
+              <a href="{{ demande.offre_1.url }}" download class="doc-btn doc-btn-dl"><i class="fas fa-download"></i> DL</a>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if demande.offre_2 %}
+          <div class="doc-item">
+            <div class="doc-icon doc-icon-offer"><i class="fas fa-file-alt"></i></div>
+            <div class="doc-info">
+              <span class="doc-label">Offre / Devis 2</span>
+              <span class="doc-fname">{{ demande.offre_2.name|cut:"offres/" }}</span>
+            </div>
+            <div class="doc-actions">
+              <a href="{{ demande.offre_2.url }}" target="_blank" class="doc-btn doc-btn-view"><i class="fas fa-eye"></i> Voir</a>
+              <a href="{{ demande.offre_2.url }}" download class="doc-btn doc-btn-dl"><i class="fas fa-download"></i> DL</a>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if demande.offre_3 %}
+          <div class="doc-item">
+            <div class="doc-icon doc-icon-offer"><i class="fas fa-file-alt"></i></div>
+            <div class="doc-info">
+              <span class="doc-label">Offre / Devis 3</span>
+              <span class="doc-fname">{{ demande.offre_3.name|cut:"offres/" }}</span>
+            </div>
+            <div class="doc-actions">
+              <a href="{{ demande.offre_3.url }}" target="_blank" class="doc-btn doc-btn-view"><i class="fas fa-eye"></i> Voir</a>
+              <a href="{{ demande.offre_3.url }}" download class="doc-btn doc-btn-dl"><i class="fas fa-download"></i> DL</a>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if demande.fiche_notation %}
+          <div class="doc-item">
+            <div class="doc-icon doc-icon-nota"><i class="fas fa-star-half-alt"></i></div>
+            <div class="doc-info">
+              <span class="doc-label">Fiche de notation</span>
+              <span class="doc-fname">{{ demande.fiche_notation.name|cut:"notation/" }}</span>
+            </div>
+            <div class="doc-actions">
+              <a href="{{ demande.fiche_notation.url }}" target="_blank" class="doc-btn doc-btn-view"><i class="fas fa-eye"></i> Voir</a>
+              <a href="{{ demande.fiche_notation.url }}" download class="doc-btn doc-btn-dl"><i class="fas fa-download"></i> DL</a>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if demande.closes_fournisseurs %}
+          <div class="doc-item">
+            <div class="doc-icon doc-icon-close"><i class="fas fa-handshake"></i></div>
+            <div class="doc-info">
+              <span class="doc-label">Closes fournisseurs</span>
+              <span class="doc-fname">{{ demande.closes_fournisseurs.name|cut:"closes/" }}</span>
+            </div>
+            <div class="doc-actions">
+              <a href="{{ demande.closes_fournisseurs.url }}" target="_blank" class="doc-btn doc-btn-view"><i class="fas fa-eye"></i> Voir</a>
+              <a href="{{ demande.closes_fournisseurs.url }}" download class="doc-btn doc-btn-dl"><i class="fas fa-download"></i> DL</a>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if not demande.facture and not demande.offre_1 and not demande.offre_2 and not demande.offre_3 and not demande.fiche_notation and not demande.closes_fournisseurs %}
+          <span class="doc-empty"><i class="fas fa-folder-open" style="margin-right:6px;"></i>Aucune pièce jointe pour le moment.</span>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
