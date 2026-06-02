@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('nom', models.CharField(max_length=100)),
                 ('prenom', models.CharField(max_length=100)),
-                ('email', models.EmailField(max_length=254, unique=True)),
+                ('email', models.EmailField(max_length=191, unique=True)),
                 ('mot_de_passe', models.CharField(max_length=100)),
                 ('role', models.CharField(choices=[('EMPLOYE', 'Employé'), ('DG', 'Directeur Général'), ('DO', 'Directeur des Opérations'), ('PRESIDENT', 'Président')], max_length=20)),
                 ('filiale', models.CharField(choices=[('ENICAL', 'Enical'), ('NEXTSKILLS', 'NextSkills'), ('TELIGENX', 'Teligenx'), ('FAGARAPARTNERS', 'FagaraPartners'), ('PRESTIGIM', 'Prestigim'), ('SINIPROPERTY', 'Siniproperty')], max_length=20)),

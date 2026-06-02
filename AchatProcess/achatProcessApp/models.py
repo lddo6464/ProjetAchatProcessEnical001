@@ -24,7 +24,7 @@ class User(models.Model):
     
     nom = models.CharField(max_length=100)
     prenom = models.CharField(max_length=100)
-    email = models.EmailField(unique=True)
+    email = models.EmailField(max_length=191, unique=True)
     mot_de_passe = models.CharField(max_length=100)
     role = models.CharField(max_length=20, choices=ROLES_CHOICES)
     filiale = models.CharField(max_length=20, choices=FILIALES_CHOICES)

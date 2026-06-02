@@ -81,14 +81,22 @@ WSGI_APPLICATION = 'AchatProcess.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+#postgresql',
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME':  'bdenicalprocessachat', # BASE_DIR / 'db.sqlite3',
-        'USER': 'postgres',
-        'PASSWORD': 'felix6403',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('DB_NAME'), #   'bdenicalprocessachat', # BASE_DIR / 'db.sqlite3',
+        'USER': os.getenv('DB_USER'),     #'postgres',
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
+        'OPTIONS':{
+            
+            'charset': 'utf8mb4',
+            # 'init_command':  "SET sql_mode='STRICT_TRANS_TABLES', innodb_default_row_format=DYNAMIC",
+            
+        }
     }
 }
 
