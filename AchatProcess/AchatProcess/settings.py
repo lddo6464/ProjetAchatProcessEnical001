@@ -8,6 +8,8 @@ TAVILY_API_KEY=os.getenv("TAVILY_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
+SECRET_DO_EMAIL = os.getenv("SECRET_DO_EMAIL")
+SECRET_DO_PASSWORD = os.getenv("SECRET_DO_PASSWORD")
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")

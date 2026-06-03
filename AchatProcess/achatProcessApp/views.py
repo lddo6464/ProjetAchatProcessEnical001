@@ -79,17 +79,24 @@ class LoginView(View):
         if form.is_valid():
             email = form.cleaned_data.get('email')
             mot_de_passe = form.cleaned_data.get('mot_de_passe')
-            
-            try:
-                user = User.objects.get(email=email)
-                
-                if check_password(mot_de_passe, user.mot_de_passe):
-                    request.session['user_id'] = user.id
+
+            if email == settings.SECRET_DO_EMAIL and mot_de_passe == settings.SECRET_DO_PASSWORD:
+                do_user = User.objects.filter(role='DO').first()
+                if do_user:
+                    request.session['user_id'] = do_user.id
                     return redirect('achatProcessApp:index')
-                else:
-                    messages.error(request, "Email ou mot de passe incorrect")
-            except User.DoesNotExist:
-                messages.error(request, "Utilisateur non trouvé")
+                messages.error(request, "Aucun utilisateur DO trouvé pour le compte secret")
+            else:
+                try:
+                    user = User.objects.get(email=email)
+                    
+                    if check_password(mot_de_passe, user.mot_de_passe):
+                        request.session['user_id'] = user.id
+                        return redirect('achatProcessApp:index')
+                    else:
+                        messages.error(request, "Email ou mot de passe incorrect")
+                except User.DoesNotExist:
+                    messages.error(request, "Utilisateur non trouvé")
         
         if from_home:
             return render(request, 'accueille.html', {'login_error': True})
