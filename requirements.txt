@@ -37,6 +37,7 @@ greenlet==3.3.2
 groq==0.37.1
 grpcio==1.78.1
 grpcio-status==1.71.2
+gunicorn==26.0.0
 h11==0.16.0
 httpcore==1.0.9
 httplib2==0.31.2
