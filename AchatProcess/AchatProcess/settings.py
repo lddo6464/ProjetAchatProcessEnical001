@@ -1,7 +1,11 @@
 
 from pathlib import Path
 import os
+import pymysql
 import dotenv
+import dj_database_url
+
+pymysql.install_as_MySQLdb()
 
 dotenv.load_dotenv()
 TAVILY_API_KEY=os.getenv("TAVILY_API_KEY")
@@ -28,13 +32,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*k23_qh=x!&!mbqz-&m=ey6_y!kt+*$_gt-b^t1h)ax=^$g4*!'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-*k23_qh=x!&!mbqz-&m=ey6_y!kt+*$_gt-b^t1h)ax=^$g4*!')
 
-ALLOWED_HOSTS = []
+
+DEBUG = os.getenv('DEBUG', 'False').lower() in ('1', 'true', 'yes')
+
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '').split(',') if os.getenv('ALLOWED_HOSTS') else []
+if DEBUG and not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -51,6 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -92,16 +99,18 @@ DATABASES = {
         'USER': os.getenv('DB_USER'),     #'postgres',
         'PASSWORD': os.getenv('DB_PASSWORD'),
         'HOST': os.getenv('DB_HOST'),
+        'URL_MYSQL': os.getenv('URL_MYSQL'),
         'PORT': os.getenv('DB_PORT'),
         'OPTIONS':{
-            
             'charset': 'utf8mb4',
             # 'init_command':  "SET sql_mode='STRICT_TRANS_TABLES', innodb_default_row_format=DYNAMIC",
-            
         }
     }
 }
 
+DATABASE_URL = os.getenv('MYSQL_URL') or os.getenv('URL_MYSQL') or os.getenv('MYSQL_PUBLIC_URL')
+if DATABASE_URL:
+    DATABASES['default'] = dj_database_url.parse(DATABASE_URL, conn_max_age=600, engine='mysql')
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -138,6 +147,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 STATICFILES_DIRS = [
     BASE_DIR / 'AchatProcess' / 'static',

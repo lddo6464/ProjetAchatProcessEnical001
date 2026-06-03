@@ -82,6 +82,7 @@ pydantic_core==2.41.5
 pydyf==0.12.1
 Pygments==2.18.0
 PyJWT==2.10.1
+PyMySQL==1.2.0
 pyparsing==3.3.2
 pyphen==0.17.2
 pyspark==3.5.3
